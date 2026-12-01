@@ -1,0 +1,52 @@
+# Offline-Webanwendung: Musik & Verbales Arbeitsgedächtnis (UIBK)
+
+Abhängigkeitsfreie, **100 % offline-fähige Webanwendung** für das empirisch-experimentelle Seminar (LV 720413) an der Universität Innsbruck.
+
+## Funktionen
+- **Datenschutzfreundlich & Offline-First:** Keine Server, keine externen Skripte/Fonts, kein Tracking. Alle Daten bleiben lokal im Browser (`localStorage`) und werden als R-kompatibles CSV exportiert.
+- **Stratifizierte Blockrandomisierung:** Exakt für 4 Versuchsleiter:innen (`VL1`–`VL4`, je 9 reguläre Slots = $N = 36$, `seed = 20261201`) plus Reserve-Slots.
+- **Millisekundengenaues Experiment-Timing:** 5,0 Sek. Fixationskreuz (inkl. Musikstart) → 15 Wörter (1,5 Sek. sichtbar + 0,5 Sek. weiße Pause = 30,0 Sek.) → 0,3 Sek. Fade-out → 8 Sek. Übergang zum Kopfhörer-Absetzen → 90 Sek. freie schriftliche Reproduktion in 15 einzelnen Textfeldern (`spellcheck="false"`).
+- **Vollständiger Fragebogen:** Einwilligung, 6-stelliger anonymer VP-Code, Demografie & Screening (Teil A1), musikalische Vorbildung / Kovariate `musik_jahre` (Teil A2), Lerngewohnheiten (Teil A3), Abruf (Teil B) und Nachbefragung (Teil C, inkl. automatischer Filterlogik für Musik-Items).
+- **VL-Verwaltung (PIN: `7204`):** Scoring-Review (automatischer VLMT-Abgleich mit Markierung von Tippfehlern/Pluralen, Perseverationen & Intrusionen), Ausschluss-Dokumentation, JSON-Backup & **CSV-Export (`rohdaten_musik_ag.csv`)**.
+
+---
+
+## Schnellstart (auf jedem Laptop)
+1. Repository klonen oder als ZIP herunterladen und entpacken.
+2. Doppelklick auf `index.html` (empfohlen: aktueller Chrome, Firefox oder Safari im Vollbildmodus).
+3. **Hinweis:** Die Daten werden pro Browser gespeichert. Nutzt pro Test-Laptop immer denselben Browser und exportiert nach jeder Erhebungssitzung regelmäßig ein CSV- oder JSON-Backup.
+
+---
+
+## Wortliste & Musikdateien anpassen (vor Erhebungsstart)
+
+### 1. Die 15 VLMT-Wörter eintragen
+Öffne `config.js` in einem beliebigen Texteditor und ersetze das Array `words` durch eure finalen 15 deutschen Substantive. Setze danach `isPlaceholderWords: false`.
+
+### 2. Finale Musikdateien einbinden
+Lege eure beiden auf gleiche Lautheit normalisierten Audiodateien in den Ordner `audio/`:
+- `audio/instrumental.mp3`
+- `audio/vokal.mp3`
+
+Lade `index.html` danach neu – das grüne Banner im VL-Setup bestätigt, dass beide MP3-Dateien erkannt wurden.
+
+### 3. Lautstärke auf ca. 60 dB kalibrieren
+Nutzt im VL-Setup die beiden Testton-Buttons und stellt die Laptop-Lautstärke mit angeschlossenen Kopfhörern mithilfe einer Schallpegelmesser-App auf ca. **60 dB(A)** ein.
+
+---
+
+## Daten der 4 Laptops in R zusammenführen
+Jede:r Versuchsleiter:in exportiert über **VL-Verwaltung (PIN `7204`) → CSV für R exportieren** eine `rohdaten_musik_ag.csv` (oder über *JSON-Backup zusammenführen* direkt auf einem Hauptlaptop).
+
+In R lassen sich alle exportierten CSV-Dateien mit wenigen Zeilen einlesen und kombinieren:
+
+```r
+library(tidyverse)
+
+rohdaten <- list.files("Rohdaten/", pattern = "\\.csv$", full.names = TRUE) |>
+  map_dfr(read_csv, show_col_types = FALSE)
+
+# Optional: Ausgeschlossene Personen entfernen
+daten_clean <- rohdaten |>
+  filter(ausschluss == 0)
+```
