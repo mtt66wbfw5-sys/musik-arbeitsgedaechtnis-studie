@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studie: Musik &amp; Verbales Arbeitsgedächtnis (UIBK)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-container">
+    <header class="study-header">
+      <div class="study-header__title" id="header-title">
+        Universität Innsbruck · Empirisch-experimentelles Seminar
+      </div>
+      <div class="study-header__step" id="header-step">Vorbereitung (VL)</div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 0: VERSUCHSLEITER-SETUP                                        -->
+    <!-- ===================================================================== -->
+    <section id="screen-vl-setup" class="screen">
+      <div class="card">
+        <h1>Versuchsleiter-Setup (vor Übergabe an die VP)</h1>
+        <p class="muted">
+          Alle Daten werden <strong>ausschließlich lokal</strong> in diesem Browser gespeichert und können jederzeit als R-kompatible CSV-Datei exportiert werden.
+        </p>
+
+        <div id="setup-placeholder-banner" class="banner banner--warn" hidden>
+          <strong>Hinweis:</strong> In <code>config.js</code> ist aktuell noch die Platzhalter-Wortliste aktiv (<code>isPlaceholderWords: true</code>).
+        </div>
+
+        <div id="setup-audio-banner" class="banner banner--info">
+          Audio-Status wird geprüft …
+        </div>
+
+        <div class="setup-grid">
+          <div class="question-block">
+            <label class="question-label" for="vl-select">1. Versuchsleitung auswählen</label>
+            <select id="vl-select">
+              <option value="VL1">VL1 (Martin)</option>
+              <option value="VL2">VL2</option>
+              <option value="VL3">VL3</option>
+              <option value="VL4">VL4</option>
+            </select>
+            <p class="muted" id="vl-progress-text" style="margin-top: 8px;"></p>
+            <div class="slot-pills" id="vl-slot-pills"></div>
+          </div>
+
+          <div class="question-block">
+            <label class="question-label" for="condition-select">2. Bedingung für diese Testung</label>
+            <select id="condition-select">
+              <option value="Stille">Stille</option>
+              <option value="Instrumental">Instrumental</option>
+              <option value="Vokal">Vokal</option>
+            </select>
+            <span class="question-hint" id="condition-auto-hint" style="margin-top: 8px;"></span>
+            <label class="radio-option" style="margin-top: 8px;">
+              <input type="checkbox" id="is-reserve-checkbox" />
+              <span>Als Nachrekrutierung / Reserve-Slot markieren</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="question-block">
+          <span class="question-label">3. Lautstärke-Kalibrierung (ca. 60 dB über Kopfhörer)</span>
+          <span class="question-hint">
+            Vor Eintreffen der VP die Systemlautstärke mit Kopfhörern auf ca. 60 dB(A) kalibrieren und für alle Durchgänge unverändert lassen.
+          </span>
+          <div class="btn-row" style="margin-top: 8px;">
+            <button type="button" class="btn btn--secondary btn--sm" id="btn-cal-instrumental">
+              Testton Instrumental starten/stoppen
+            </button>
+            <button type="button" class="btn btn--secondary btn--sm" id="btn-cal-vokal">
+              Testton Vokal starten/stoppen
+            </button>
+          </div>
+          <p class="muted" id="cal-status-text" style="margin-top: 8px;"></p>
+        </div>
+
+        <div class="btn-row" style="justify-content: space-between;">
+          <button type="button" class="btn btn--primary" id="btn-start-session">
+            Session starten &amp; Laptop an VP übergeben
+          </button>
+          <button type="button" class="btn btn--secondary" id="btn-open-admin">
+            VL-Verwaltung &amp; CSV-Export (<span id="admin-count-badge">0</span>)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 1: STUDIENINFORMATION, EINWILLIGUNG & VP-CODE                  -->
+    <!-- ===================================================================== -->
+    <section id="screen-consent" class="screen" hidden>
+      <div class="card">
+        <h1>Information zur Studienteilnahme</h1>
+        <p>
+          Vielen Dank für dein Interesse an unserer Untersuchung im Rahmen des <em>Empirisch-experimentellen Seminars (LV 720413)</em> am Institut für Psychologie der <strong>Universität Innsbruck</strong>!
+        </p>
+        <ul>
+          <li><strong>Worum geht es?</strong> Wir untersuchen, wie gut sich Personen kurzfristig Wörter unter verschiedenen Umgebungsbedingungen merken können.</li>
+          <li><strong>Ablauf &amp; Dauer:</strong> Du füllst zunächst einen kurzen Fragebogen aus, bearbeitest anschließend eine kurze Gedächtnisaufgabe am Bildschirm (mit Kopfhörern) und beantwortest abschließend einige Fragen dazu. Die gesamte Teilnahme dauert ca. <strong>10 Minuten</strong>.</li>
+          <li><strong>Freiwilligkeit &amp; Abbruch:</strong> Deine Teilnahme ist vollkommen freiwillig. Du kannst die Studie jederzeit ohne Angabe von Gründen und ohne Nachteile abbrechen.</li>
+          <li><strong>Anonymität &amp; Datenschutz:</strong> Deine Angaben werden ausschließlich lokal und mithilfe eines selbst erstellten anonymen Codes gespeichert. Ein Rückschluss auf deine Person ist nicht möglich.</li>
+        </ul>
+
+        <div id="consent-error" class="banner banner--error" hidden></div>
+
+        <div class="question-block" id="q-einwilligung">
+          <span class="question-label">Einwilligungserklärung</span>
+          <label class="radio-option">
+            <input type="checkbox" id="consent-checkbox" />
+            <span>
+              Ich habe die Studieninformation gelesen, bin mindestens 18 Jahre alt und erkläre mich freiwillig mit der Teilnahme sowie der anonymisierten Auswertung meiner Daten einverstanden.
+            </span>
+          </label>
+        </div>
+
+        <div class="question-block" id="q-vp-code">
+          <span class="question-label">Dein anonymer Versuchspersonen-Code</span>
+          <span class="question-hint">
+            Bitte erstelle deinen persönlichen 6-stelligen Code nach folgendem Schema:
+          </span>
+          <div class="vp-code-grid">
+            <div>
+              <label class="question-hint" for="vp-mother">1. Erste 2 Buchstaben Vorname Mutter (z. B. MA)</label>
+              <input type="text" id="vp-mother" maxlength="2" autocomplete="off" placeholder="MA" />
+            </div>
+            <div>
+              <label class="question-hint" for="vp-day">2. Dein Geburtstag – nur Tag, 2-stellig (z. B. 07)</label>
+              <input type="text" id="vp-day" maxlength="2" inputmode="numeric" autocomplete="off" placeholder="07" />
+            </div>
+            <div>
+              <label class="question-hint" for="vp-own">3. Letzte 2 Buchstaben eigener Vorname (z. B. IN)</label>
+              <input type="text" id="vp-own" maxlength="2" autocomplete="off" placeholder="IN" />
+            </div>
+          </div>
+          <div class="vp-code-preview">
+            Mein VP-Code: <span id="vp-code-preview-text">______</span>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn--primary" id="btn-consent-next">
+            Weiter zum Fragebogen
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 2: TEIL A – VORAB-FRAGEBOGEN                                   -->
+    <!-- ===================================================================== -->
+    <section id="screen-part-a" class="screen" hidden>
+      <div class="card">
+        <h1>Teil A: Fragen zu deiner Person &amp; musikalischen Erfahrung</h1>
+        <p class="muted">Bitte beantworte die folgenden kurzen Fragen vor Beginn der Gedächtnisaufgabe.</p>
+
+        <div id="part-a-error" class="banner banner--error" hidden></div>
+
+        <h2>A1. Demographische Angaben &amp; Teilnahmevoraussetzungen</h2>
+
+        <div class="question-block" id="q-alter">
+          <label class="question-label" for="input-alter">1. Wie alt bist du?</label>
+          <input type="number" id="input-alter" class="input-short" min="18" max="99" placeholder="Jahre" />
+        </div>
+
+        <div class="question-block" id="q-geschlecht">
+          <span class="question-label">2. Welchem Geschlecht ordnest du dich zu?</span>
+          <div class="radio-group">
+            <label class="radio-option"><input type="radio" name="geschlecht" value="weiblich" /> weiblich</label>
+            <label class="radio-option"><input type="radio" name="geschlecht" value="maennlich" /> männlich</label>
+            <label class="radio-option"><input type="radio" name="geschlecht" value="divers" /> divers</label>
+            <label class="radio-option"><input type="radio" name="geschlecht" value="keine_angabe" /> keine Angabe</label>
+          </div>
+        </div>
+
+        <div class="question-block" id="q-studium">
+          <span class="question-label">3. Welches Fach studierst du hauptsächlich und in welchem Fachsemester bist du?</span>
+          <div class="setup-grid">
+            <div>
+              <label class="question-hint" for="input-studienfach">Hauptstudienfach</label>
+              <input type="text" id="input-studienfach" placeholder="z. B. Psychologie" />
+            </div>
+            <div>
+              <label class="question-hint" for="input-fachsemester">Aktuelles Fachsemester</label>
+              <input type="number" id="input-fachsemester" class="input-short" min="1" max="30" placeholder="z. B. 3" />
+            </div>
+          </div>
+        </div>
+
+        <div class="question-block" id="q-deutsch">
+          <span class="question-label">4. Ist Deutsch deine Erstsprache (Muttersprache)?</span>
+          <div class="radio-group radio-group--row">
+            <label class="radio-option"><input type="radio" name="deutsch_erstsprache" value="1" /> Ja</label>
+            <label class="radio-option"><input type="radio" name="deutsch_erstsprache" value="0" /> Nein</label>
+          </div>
+          <div id="wrap-deutsch-niveau" hidden style="margin-top: 12px;">
+            <span class="question-hint">Falls nein, wie schätzt du deine Deutschkenntnisse ein?</span>
+            <div class="radio-group">
+              <label class="radio-option"><input type="radio" name="deutsch_niveau" value="C1_C2" /> C1 / C2 (fließend / nahezu muttersprachlich)</label>
+              <label class="radio-option"><input type="radio" name="deutsch_niveau" value="B2" /> B2 (gut)</label>
+              <label class="radio-option"><input type="radio" name="deutsch_niveau" value="B1_oder_weniger" /> B1 oder darunter</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="question-block" id="q-hoeren">
+          <span class="question-label">5. Liegt bei dir aktuell eine Hörbeeinträchtigung vor (z. B. Schwerhörigkeit, akute Ohrenentzündung, starker Tinnitus)?</span>
+          <div class="radio-group radio-group--row">
+            <label class="radio-option"><input type="radio" name="hoerbeeintraechtigung" value="0" /> Nein</label>
+            <label class="radio-option"><input type="radio" name="hoerbeeintraechtigung" value="1" /> Ja</label>
+          </div>
+        </div>
+
+        <div class="question-block" id="q-sehen">
+          <span class="question-label">6. Hast du normales oder (mit Brille/Kontaktlinsen) korrigiertes Sehvermögen, sodass du Wörter auf dem Bildschirm problemlos lesen kannst?</span>
+          <div class="radio-group radio-group--row">
+            <label class="radio-option"><input type="radio" name="sehvermoegen_ok" value="1" /> Ja</label>
+            <label class="radio-option"><input type="radio" name="sehvermoegen_ok" value="0" /> Nein</label>
+          </div>
+        </div>
+
+        <div class="question-block" id="q-wachheit">
+          <span class="question-label">7. Wie wach bzw. konzentriert fühlst du dich gerade im Moment?</span>
+          <div class="likert-wrap">
+            <div class="likert-anchors">
+              <span>1 = sehr müde / unkonzentriert</span>
+              <span>7 = sehr wach / hochkonzentriert</span>
+            </div>
+            <div class="likert-scale">
+              <label class="likert-item"><input type="radio" name="wachheit" value="1" /><span>1</span></label>
+              <label class="likert-item"><input type="radio" name="wachheit" value="2" /><span>2</span></label>
+              <label class="likert-item"><input type="radio" name="wachheit" value="3" /><span>3</span></label>
+              <label class="likert-item"><input type="radio" name="wachheit" value="4" /><span>4</span></label>
+              <label class="likert-item"><input type="radio" name="wachheit" value="5" /><span>5</span></label>
+              <label class="likert-item"><input type="radio" name="wachheit" value="6" /><span>6</span></label>
+              <label class="likert-item"><input type="radio" name="wachheit" value="7" /><span>7</span></label>
+            </div>
+          </div>
+        </div>
+
+        <h2>A2. Musikalische Vorbildung</h2>
+
+        <div class="question-block" id="q-musik-ausbildung">
+          <span class="question-label">8. Hast du jemals ein Musikinstrument gelernt oder Gesangsunterricht erhalten (z. B. Musikschule, Privatunterricht, Chor/Orchester mit regelmäßigem Proben)?</span>
+          <div class="radio-group radio-group--row">
+            <label class="radio-option"><input type="radio" name="musik_ausbildung_jn" value="0" /> Nein</label>
+            <label class="radio-option"><input type="radio" name="musik_ausbildung_jn" value="1" /> Ja</label>
+          </div>
+        </div>
+
+        <div id="wrap-musik-details" hidden>
+          <div class="question-block" id="q-musik-jahre">
+            <label class="question-label" for="input-musik-jahre">
+              9. Wie viele Jahre insgesamt hast du ein Instrument gespielt und/oder Gesangsunterricht genommen?
+            </label>
+            <span class="question-hint">
+              Falls du mehrere Instrumente parallel gespielt hast, zähle die überschneidenden Jahre bitte nicht doppelt (auf halbe oder ganze Jahre gerundet, z. B. 2 oder 6.5).
+            </span>
+            <input type="number" id="input-musik-jahre" class="input-short" min="0" max="80" step="0.5" placeholder="Jahre" />
+          </div>
+
+          <div class="question-block" id="q-musik-aktiv">
+            <span class="question-label">10. Musizierst du derzeit noch aktiv (mindestens einmal pro Woche)?</span>
+            <div class="radio-group radio-group--row">
+              <label class="radio-option"><input type="radio" name="musik_aktiv" value="0" /> Nein</label>
+              <label class="radio-option"><input type="radio" name="musik_aktiv" value="1" /> Ja</label>
+            </div>
+            <div id="wrap-musik-stunden" hidden style="margin-top: 10px;">
+              <label class="question-hint" for="input-musik-stunden">Falls ja, ca. wie viele Stunden pro Woche?</label>
+              <input type="number" id="input-musik-stunden" class="input-short" min="0" max="80" step="0.5" placeholder="Std./Woche" />
+            </div>
+          </div>
+        </div>
+
+        <h2>A3. Lerngewohnheiten mit Musik</h2>
+
+        <div class="question-block" id="q-lern-freq">
+          <span class="question-label">11. Wie häufig hörst du Musik, während du für die Uni lernst oder liest?</span>
+          <div class="likert-wrap">
+            <div class="likert-anchors">
+              <span>1 = nie · 2 = selten · 3 = manchmal · 4 = oft · 5 = immer</span>
+            </div>
+            <div class="likert-scale likert-scale--5">
+              <label class="likert-item"><input type="radio" name="lerngewohnheit_freq" value="1" /><span>1</span></label>
+              <label class="likert-item"><input type="radio" name="lerngewohnheit_freq" value="2" /><span>2</span></label>
+              <label class="likert-item"><input type="radio" name="lerngewohnheit_freq" value="3" /><span>3</span></label>
+              <label class="likert-item"><input type="radio" name="lerngewohnheit_freq" value="4" /><span>4</span></label>
+              <label class="likert-item"><input type="radio" name="lerngewohnheit_freq" value="5" /><span>5</span></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="question-block" id="q-lern-art">
+          <span class="question-label">12. Wenn du beim Lernen Musik hörst, welche Art von Musik hörst du meistens?</span>
+          <div class="radio-group">
+            <label class="radio-option"><input type="radio" name="lerngewohnheit_art" value="keine" /> Ich höre beim Lernen keine Musik</label>
+            <label class="radio-option"><input type="radio" name="lerngewohnheit_art" value="instrumental" /> Überwiegend Instrumentalmusik (ohne Gesang/Text)</label>
+            <label class="radio-option"><input type="radio" name="lerngewohnheit_art" value="vokal" /> Überwiegend Musik mit Gesang/Text (Vokalmusik)</label>
+            <label class="radio-option"><input type="radio" name="lerngewohnheit_art" value="gemischt" /> Beides etwa gleichermaßen (gemischt)</label>
+          </div>
+        </div>
+
+        <div class="question-block" id="q-lern-ablenkung">
+          <span class="question-label">13. Wie stark lenkt dich Musik beim Lernen im Allgemeinen ab?</span>
+          <div class="likert-wrap">
+            <div class="likert-anchors">
+              <span>1 = lenkt gar nicht ab / hilft sogar</span>
+              <span>7 = lenkt mich sehr stark ab</span>
+            </div>
+            <div class="likert-scale">
+              <label class="likert-item"><input type="radio" name="lerngewohnheit_ablenkung" value="1" /><span>1</span></label>
+              <label class="likert-item"><input type="radio" name="lerngewohnheit_ablenkung" value="2" /><span>2</span></label>
+              <label class="likert-item"><input type="radio" name="lerngewohnheit_ablenkung" value="3" /><span>3</span></label>
+              <label class="likert-item"><input type="radio" name="lerngewohnheit_ablenkung" value="4" /><span>4</span></label>
+              <label class="likert-item"><input type="radio" name="lerngewohnheit_ablenkung" value="5" /><span>5</span></label>
+              <label class="likert-item"><input type="radio" name="lerngewohnheit_ablenkung" value="6" /><span>6</span></label>
+              <label class="likert-item"><input type="radio" name="lerngewohnheit_ablenkung" value="7" /><span>7</span></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn--primary" id="btn-part-a-next">
+            Weiter zur Aufgaben-Instruktion
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 3: AUFGABEN-INSTRUKTION & KOPFHÖRER                            -->
+    <!-- ===================================================================== -->
+    <section id="screen-instruction" class="screen" hidden>
+      <div class="card">
+        <h1>Anleitung zur Gedächtnisaufgabe</h1>
+        <p>
+          Jetzt kommt die eigentliche Gedächtnisaufgabe. Du wirst gleich nacheinander <strong>15 Wörter</strong> in der Mitte des Bildschirms sehen. Jedes Wort wird nur kurz eingeblendet, insgesamt dauert die Präsentation etwa eine halbe Minute. Deine Aufgabe ist es, dir möglichst viele dieser Wörter zu merken.
+        </p>
+        <p>
+          Während der Präsentation trägst du bitte die <strong>Kopfhörer</strong>. Es kann sein, dass du über die Kopfhörer Musik hörst oder dass es still bleibt – lass dich davon bitte nicht irritieren und konzentriere dich einfach so gut wie möglich auf die Wörter.
+        </p>
+        <p>
+          Zuerst siehst du für 5 Sekunden ein Kreuz (<strong>+</strong>) in der Mitte, dann beginnen die Wörter. Sobald alle 15 Wörter gezeigt wurden, erscheint auf dem Bildschirm <strong>„STOPP“</strong>. Dann setzt du bitte die Kopfhörer ab und tippst sofort alle Wörter ein, an die du dich erinnerst. Die Reihenfolge ist dabei egal.
+        </p>
+
+        <div class="banner banner--info">
+          <strong>Bitte setze jetzt die Kopfhörer auf.</strong> Wenn du bereit bist und keine Fragen mehr hast, klicke auf „Aufgabe starten“.
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn--primary" id="btn-start-experiment">
+            Aufgabe starten
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 4: EXPERIMENTELLE PHASE (VOLLBILD, ABLENKUNGSFREI)             -->
+    <!-- ===================================================================== -->
+    <section id="screen-experiment" class="experiment-screen" hidden>
+      <div id="experiment-stimulus" class="experiment-stimulus experiment-fixation">+</div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 5: ÜBERGANG (KOPFHÖRER ABSETZEN)                               -->
+    <!-- ===================================================================== -->
+    <section id="screen-transition" class="screen" hidden>
+      <div class="card transition-box">
+        <div class="transition-stop">STOPP</div>
+        <h1>Bitte setze jetzt die Kopfhörer ab!</h1>
+        <p class="muted" id="transition-countdown-text">
+          Der Abruf startet automatisch in 8 Sekunden oder direkt per Klick.
+        </p>
+        <div class="btn-row" style="justify-content: center;">
+          <button type="button" class="btn btn--primary" id="btn-start-recall">
+            Abruf jetzt starten
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 6: TEIL B – FREIE REPRODUKTION (15 EINZELNE TEXTFELDER)        -->
+    <!-- ===================================================================== -->
+    <section id="screen-part-b" class="screen" hidden>
+      <div class="card">
+        <div class="recall-header">
+          <div>
+            <h1 style="margin-bottom: 4px;">Teil B: Wörter aufschreiben</h1>
+            <p class="muted" style="margin-bottom: 0;">
+              Tippe alle Wörter ein, an die du dich erinnerst (Reihenfolge egal, mit Enter zum nächsten Feld).
+            </p>
+          </div>
+          <div class="timer-box" id="recall-timer-box">
+            Verbleibend: <span id="recall-timer-text">01:30</span>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="recall-progress-fill"></div>
+        </div>
+
+        <div class="recall-grid" id="recall-grid">
+          <!-- 15 Eingabefelder werden durch app.js erzeugt -->
+        </div>
+
+        <div class="btn-row" style="justify-content: space-between;">
+          <span class="muted" id="recall-early-hint">
+            Bitte nutze die Zeit, um in Ruhe zu überlegen.
+          </span>
+          <button type="button" class="btn btn--secondary" id="btn-finish-recall" disabled>
+            Mir fällt nichts mehr ein (ab 30 Sek.)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 7: TEIL C – NACHBEFRAGUNG                                      -->
+    <!-- ===================================================================== -->
+    <section id="screen-part-c" class="screen" hidden>
+      <div class="card">
+        <h1>Teil C: Abschließende Fragen</h1>
+        <p class="muted">Zum Schluss bitten wir dich noch um einige kurze Rückmeldungen zur Aufgabe.</p>
+
+        <div id="part-c-error" class="banner banner--error" hidden></div>
+
+        <h2>C1. Fragen zur Aufgabe</h2>
+
+        <div class="question-block" id="q-aufgabe-schwierigkeit">
+          <span class="question-label">14. Wie schwierig fandest du die Gedächtnisaufgabe insgesamt?</span>
+          <div class="likert-wrap">
+            <div class="likert-anchors">
+              <span>1 = sehr leicht</span>
+              <span>7 = sehr schwierig</span>
+            </div>
+            <div class="likert-scale">
+              <label class="likert-item"><input type="radio" name="aufgabe_schwierigkeit" value="1" /><span>1</span></label>
+              <label class="likert-item"><input type="radio" name="aufgabe_schwierigkeit" value="2" /><span>2</span></label>
+              <label class="likert-item"><input type="radio" name="aufgabe_schwierigkeit" value="3" /><span>3</span></label>
+              <label class="likert-item"><input type="radio" name="aufgabe_schwierigkeit" value="4" /><span>4</span></label>
+              <label class="likert-item"><input type="radio" name="aufgabe_schwierigkeit" value="5" /><span>5</span></label>
+              <label class="likert-item"><input type="radio" name="aufgabe_schwierigkeit" value="6" /><span>6</span></label>
+              <label class="likert-item"><input type="radio" name="aufgabe_schwierigkeit" value="7" /><span>7</span></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="question-block" id="q-konzentration-task">
+          <span class="question-label">15. Wie gut konntest du dich während der Wortpräsentation konzentrieren?</span>
+          <div class="likert-wrap">
+            <div class="likert-anchors">
+              <span>1 = gar nicht gut</span>
+              <span>7 = sehr gut</span>
+            </div>
+            <div class="likert-scale">
+              <label class="likert-item"><input type="radio" name="konzentration_task" value="1" /><span>1</span></label>
+              <label class="likert-item"><input type="radio" name="konzentration_task" value="2" /><span>2</span></label>
+              <label class="likert-item"><input type="radio" name="konzentration_task" value="3" /><span>3</span></label>
+              <label class="likert-item"><input type="radio" name="konzentration_task" value="4" /><span>4</span></label>
+              <label class="likert-item"><input type="radio" name="konzentration_task" value="5" /><span>5</span></label>
+              <label class="likert-item"><input type="radio" name="konzentration_task" value="6" /><span>6</span></label>
+              <label class="likert-item"><input type="radio" name="konzentration_task" value="7" /><span>7</span></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="question-block" id="q-strategie">
+          <span class="question-label">16. Hast du eine bestimmte Strategie genutzt, um dir die Wörter zu merken?</span>
+          <div class="radio-group">
+            <label class="radio-option"><input type="radio" name="strategie" value="keine" /> Nein, einfach angeschaut</label>
+            <label class="radio-option"><input type="radio" name="strategie" value="wiederholen" /> Inneres Wiederholen (im Kopf vorsagen)</label>
+            <label class="radio-option"><input type="radio" name="strategie" value="bildlich" /> Bildliche Vorstellung / Geschichte bilden</label>
+            <label class="radio-option"><input type="radio" name="strategie" value="sonstige" /> Sonstige Strategie</label>
+          </div>
+        </div>
+
+        <div class="question-block" id="q-stoerung">
+          <span class="question-label">17. Gab es während der Testung äußere Störungen (z. B. Geräusche von draußen, technische Probleme)?</span>
+          <div class="radio-group radio-group--row">
+            <label class="radio-option"><input type="radio" name="stoerung_jn" value="0" /> Nein</label>
+            <label class="radio-option"><input type="radio" name="stoerung_jn" value="1" /> Ja</label>
+          </div>
+          <div id="wrap-stoerung-text" hidden style="margin-top: 10px;">
+            <label class="question-hint" for="input-stoerung-text">Falls ja, welche Störung gab es?</label>
+            <input type="text" id="input-stoerung-text" placeholder="Kurze Beschreibung" />
+          </div>
+        </div>
+
+        <!-- C2: Nur für Bedingungen Instrumental und Vokal -->
+        <div id="wrap-part-c2" hidden>
+          <h2>C2. Fragen zur Hintergrundmusik</h2>
+
+          <div class="question-block" id="q-vertrautheit">
+            <span class="question-label">18. Wie vertraut war dir das gespielte Musikstück?</span>
+            <div class="likert-wrap">
+              <div class="likert-anchors">
+                <span>1 = überhaupt nicht vertraut / völlig unbekannt</span>
+                <span>7 = sehr vertraut / kenne ich sehr gut</span>
+              </div>
+              <div class="likert-scale">
+                <label class="likert-item"><input type="radio" name="vertrautheit" value="1" /><span>1</span></label>
+                <label class="likert-item"><input type="radio" name="vertrautheit" value="2" /><span>2</span></label>
+                <label class="likert-item"><input type="radio" name="vertrautheit" value="3" /><span>3</span></label>
+                <label class="likert-item"><input type="radio" name="vertrautheit" value="4" /><span>4</span></label>
+                <label class="likert-item"><input type="radio" name="vertrautheit" value="5" /><span>5</span></label>
+                <label class="likert-item"><input type="radio" name="vertrautheit" value="6" /><span>6</span></label>
+                <label class="likert-item"><input type="radio" name="vertrautheit" value="7" /><span>7</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="question-block" id="q-song-bekannt">
+            <span class="question-label">19. Kanntest du das Musikstück bereits vor dieser Studie?</span>
+            <div class="radio-group radio-group--row">
+              <label class="radio-option"><input type="radio" name="song_bekannt" value="nein" /> Nein</label>
+              <label class="radio-option"><input type="radio" name="song_bekannt" value="unsicher" /> Unsicher</label>
+              <label class="radio-option"><input type="radio" name="song_bekannt" value="ja" /> Ja</label>
+            </div>
+          </div>
+
+          <div class="question-block" id="q-gefallen">
+            <span class="question-label">20. Wie gut hat dir das Musikstück gefallen?</span>
+            <div class="likert-wrap">
+              <div class="likert-anchors">
+                <span>1 = gefällt mir überhaupt nicht</span>
+                <span>7 = gefällt mir sehr gut</span>
+              </div>
+              <div class="likert-scale">
+                <label class="likert-item"><input type="radio" name="gefallen" value="1" /><span>1</span></label>
+                <label class="likert-item"><input type="radio" name="gefallen" value="2" /><span>2</span></label>
+                <label class="likert-item"><input type="radio" name="gefallen" value="3" /><span>3</span></label>
+                <label class="likert-item"><input type="radio" name="gefallen" value="4" /><span>4</span></label>
+                <label class="likert-item"><input type="radio" name="gefallen" value="5" /><span>5</span></label>
+                <label class="likert-item"><input type="radio" name="gefallen" value="6" /><span>6</span></label>
+                <label class="likert-item"><input type="radio" name="gefallen" value="7" /><span>7</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="question-block" id="q-ablenkung-musik">
+            <span class="question-label">21. Wie stark hast du dich während der Wortpräsentation durch die Musik abgelenkt gefühlt?</span>
+            <div class="likert-wrap">
+              <div class="likert-anchors">
+                <span>1 = überhaupt nicht abgelenkt</span>
+                <span>7 = sehr stark abgelenkt</span>
+              </div>
+              <div class="likert-scale">
+                <label class="likert-item"><input type="radio" name="ablenkung_musik" value="1" /><span>1</span></label>
+                <label class="likert-item"><input type="radio" name="ablenkung_musik" value="2" /><span>2</span></label>
+                <label class="likert-item"><input type="radio" name="ablenkung_musik" value="3" /><span>3</span></label>
+                <label class="likert-item"><input type="radio" name="ablenkung_musik" value="4" /><span>4</span></label>
+                <label class="likert-item"><input type="radio" name="ablenkung_musik" value="5" /><span>5</span></label>
+                <label class="likert-item"><input type="radio" name="ablenkung_musik" value="6" /><span>6</span></label>
+                <label class="likert-item"><input type="radio" name="ablenkung_musik" value="7" /><span>7</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="question-block" id="q-check-gesang">
+            <span class="question-label">22. Hast du in dem Musikstück Gesang bzw. Liedtext wahrgenommen?</span>
+            <div class="radio-group radio-group--row">
+              <label class="radio-option"><input type="radio" name="check_gesang" value="1" /> Ja</label>
+              <label class="radio-option"><input type="radio" name="check_gesang" value="0" /> Nein</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn--primary" id="btn-part-c-submit">
+            Fragebogen abschließen &amp; speichern
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 8: DEBRIEFING                                                  -->
+    <!-- ===================================================================== -->
+    <section id="screen-debrief" class="screen" hidden>
+      <div class="card">
+        <h1>Vielen Dank für deine Teilnahme!</h1>
+        <div class="banner banner--success">
+          Deine Antworten wurden erfolgreich und anonymisiert unter dem Code <strong id="debrief-vp-id"></strong> lokal gespeichert.
+        </div>
+
+        <h2>Kurz zum Hintergrund unserer Studie</h2>
+        <p>
+          Wir untersuchen im Rahmen unseres empirisch-experimentellen Seminars, wie sich unterschiedliche Hintergrundmusik – nämlich <strong>Musik mit Gesang</strong>, reine <strong>Instrumentalmusik</strong> und <strong>Stille</strong> – auf das unmittelbare verbale Arbeitsgedächtnis auswirkt.
+        </p>
+        <p>
+          Du warst in der Bedingung: <strong id="debrief-condition"></strong>.
+        </p>
+        <p>
+          Bitte erzähle Kommiliton:innen, die eventuell noch teilnehmen, noch nichts über die genaue Fragestellung oder die Wörter, damit unsere Ergebnisse unverfälscht bleiben.
+        </p>
+        <p class="muted">
+          Bitte gib der Versuchsleitung kurz Bescheid, dass du fertig bist.
+        </p>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn--secondary" id="btn-debrief-to-setup">
+            Zurück zum VL-Menü (PIN erforderlich)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 9: VL-ADMIN & EXPORT                                           -->
+    <!-- ===================================================================== -->
+    <section id="screen-admin" class="screen" hidden>
+      <div class="card">
+        <div class="recall-header">
+          <div>
+            <h1 style="margin-bottom: 4px;">VL-Verwaltung &amp; R-Export</h1>
+            <p class="muted" style="margin-bottom: 0;">
+              Prüfung der VLMT-Auszählung (Vier-Augen-Prinzip), Ausschlüsse und Export als <code>rohdaten_musik_ag.csv</code>.
+            </p>
+          </div>
+          <button type="button" class="btn btn--secondary btn--sm" id="btn-admin-back">
+            Zurück zum VL-Setup
+          </button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-card__label">Gesamt (behalten)</div>
+            <div class="kpi-card__value" id="kpi-total">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card__label">Stille</div>
+            <div class="kpi-card__value" id="kpi-stille">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card__label">Instrumental</div>
+            <div class="kpi-card__value" id="kpi-instrumental">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card__label">Vokal</div>
+            <div class="kpi-card__value" id="kpi-vokal">0</div>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top: 0; margin-bottom: 18px;">
+          <button type="button" class="btn btn--primary" id="btn-export-csv">
+            CSV für R exportieren (rohdaten_musik_ag.csv)
+          </button>
+          <button type="button" class="btn btn--secondary" id="btn-export-json">
+            JSON-Backup speichern
+          </button>
+          <button type="button" class="btn btn--secondary" id="btn-import-json">
+            JSON-Backup zusammenführen
+          </button>
+          <input type="file" id="input-import-json" accept="application/json,.json" hidden />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Datum</th>
+                <th>VP-Code</th>
+                <th>VL</th>
+                <th>Bedingung</th>
+                <th>Korrekt</th>
+                <th>Intr.</th>
+                <th>Pers.</th>
+                <th>Status</th>
+                <th>Aktion</th>
+              </tr>
+            </thead>
+            <tbody id="admin-table-body">
+              <tr><td colspan="9" class="muted">Noch keine Datensätze gespeichert.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: SCORING-REVIEW & AUSSCHLUSS-BEARBEITUNG                          -->
+  <!-- ======================================================================= -->
+  <div id="modal-review" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <div class="recall-header">
+        <h2 style="margin: 0;">Session prüfen: <span id="modal-vp-id"></span></h2>
+        <button type="button" class="btn btn--secondary btn--sm" id="btn-modal-close">Schließen</button>
+      </div>
+      <p class="muted" id="modal-meta-info"></p>
+
+      <h3>Eingegebene Wörter &amp; automatischer Scoring-Vorschlag</h3>
+      <div class="review-chip-list" id="modal-word-details"></div>
+
+      <div class="setup-grid">
+        <div class="question-block">
+          <label class="question-label" for="modal-korrekt">woerter_korrekt (0–15)</label>
+          <input type="number" id="modal-korrekt" min="0" max="15" />
+        </div>
+        <div class="question-block">
+          <label class="question-label" for="modal-intrusionen">intrusionen</label>
+          <input type="number" id="modal-intrusionen" min="0" max="30" />
+        </div>
+      </div>
+
+      <div class="setup-grid">
+        <div class="question-block">
+          <label class="question-label" for="modal-perseverationen">perseverationen</label>
+          <input type="number" id="modal-perseverationen" min="0" max="30" />
+        </div>
+        <div class="question-block">
+          <label class="question-label" for="modal-ausschluss">Ausschluss-Status</label>
+          <select id="modal-ausschluss">
+            <option value="0">0 = behalten</option>
+            <option value="1">1 = ausschließen</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="question-block">
+        <label class="question-label" for="modal-ausschluss-grund">Ausschlussgrund / VL-Notiz (bei behalten optional)</label>
+        <input type="text" id="modal-ausschluss-grund" placeholder="z. B. Hoerbeeintraechtigung, Song_bekannt, Stoerung" />
+      </div>
+
+      <div class="btn-row" style="justify-content: space-between;">
+        <button type="button" class="btn btn--danger btn--sm" id="btn-modal-delete">
+          Datensatz löschen
+        </button>
+        <button type="button" class="btn btn--primary" id="btn-modal-save">
+          Änderungen speichern
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="scoring.js"></script>
+  <script src="audio_engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

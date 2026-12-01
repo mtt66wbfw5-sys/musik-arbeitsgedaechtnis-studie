@@ -1,0 +1,4 @@
+.DS_Store
+*.csv
+*backup*.json
+rohdaten_*.json
