@@ -461,6 +461,21 @@ textarea:focus {
   font-weight: 700;
 }
 
+.audio-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+  margin-bottom: 10px;
+}
+
+.audio-picker-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 /* Experiment Presentation Screen (distraction-free) */
 .experiment-screen {
   position: fixed;

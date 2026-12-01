@@ -12,9 +12,16 @@ Abhängigkeitsfreie, **100 % offline-fähige Webanwendung** für das empirisch-e
 ---
 
 ## Schnellstart (auf jedem Laptop)
-1. Repository klonen oder als ZIP herunterladen und entpacken.
-2. Doppelklick auf `index.html` (empfohlen: aktueller Chrome, Firefox oder Safari im Vollbildmodus).
-3. **Hinweis:** Die Daten werden pro Browser gespeichert. Nutzt pro Test-Laptop immer denselben Browser und exportiert nach jeder Erhebungssitzung regelmäßig ein CSV- oder JSON-Backup.
+1. Repository klonen / als ZIP entpacken und Doppelklick auf `index.html` – **oder** die gehostete GitHub-Pages-URL im Browser öffnen.
+2. **Hinweis:** Die Daten werden pro Browser gespeichert. Nutzt pro Test-Laptop immer denselben Browser und exportiert nach jeder Erhebungssitzung regelmäßig ein CSV- oder JSON-Backup.
+
+---
+
+## Hosting über GitHub Pages & Offline-Cache (`sw.js`)
+1. In GitHub unter **Settings → Pages** die Quelle `Deploy from a branch` (`main` / `/ (root)`) aktivieren.
+2. Beim ersten Öffnen der GitHub-Pages-URL registriert die App automatisch den Service Worker (`sw.js`) und speichert alle Dateien lokal im Browser-Cache. Danach funktioniert die App **auch ohne WLAN-Verbindung** im Testraum zuverlässig weiter.
+3. **Datenschutz bleibt 100 % lokal:** Über GitHub Pages wird nur der App-Code ausgeliefert; es werden keinerlei Teilnehmendendaten an Server gesendet.
+4. **Urheberrecht bei öffentlichem Repo:** Wenn das Repo öffentlich ist und ihr ein urheberrechtlich geschütztes Musikstück nutzt, ladet die MP3s nicht ins Repo hoch – wählt die beiden Dateien stattdessen direkt im VL-Setup über die Buttons **„Lokale Instrumental-/Vokal-Datei wählen“** vom jeweiligen Laptop aus (bleiben lokal im Browser).
 
 ---
 

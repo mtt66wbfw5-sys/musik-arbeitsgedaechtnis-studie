@@ -32,6 +32,7 @@
         <div id="setup-audio-banner" class="banner banner--info">
           Audio-Status wird geprüft …
         </div>
+        <p class="muted" id="setup-offline-status" style="margin-bottom: 14px;"></p>
 
         <div class="setup-grid">
           <div class="question-block">
@@ -62,8 +63,28 @@
         </div>
 
         <div class="question-block">
-          <span class="question-label">3. Lautstärke-Kalibrierung (ca. 60 dB über Kopfhörer)</span>
+          <span class="question-label">3. Audio-Dateien &amp; Lautstärke-Kalibrierung (ca. 60 dB über Kopfhörer)</span>
           <span class="question-hint">
+            Optional (z. B. bei öffentlichem GitHub-Pages-Repo): Lokale MP3/WAV-Dateien bleiben ausschließlich auf diesem Laptop.
+          </span>
+          <div class="audio-picker-list">
+            <div class="audio-picker-row">
+              <button type="button" class="btn btn--secondary btn--sm" id="btn-pick-instrumental">
+                Lokale Instrumental-Datei wählen
+              </button>
+              <input type="file" id="input-pick-instrumental" accept="audio/*" hidden />
+              <span class="muted" id="label-file-instrumental">Standard (audio/instrumental.mp3)</span>
+            </div>
+            <div class="audio-picker-row">
+              <button type="button" class="btn btn--secondary btn--sm" id="btn-pick-vokal">
+                Lokale Vokal-Datei wählen
+              </button>
+              <input type="file" id="input-pick-vokal" accept="audio/*" hidden />
+              <span class="muted" id="label-file-vokal">Standard (audio/vokal.mp3)</span>
+            </div>
+          </div>
+
+          <span class="question-hint" style="margin-top: 12px;">
             Vor Eintreffen der VP die Systemlautstärke mit Kopfhörern auf ca. 60 dB(A) kalibrieren und für alle Durchgänge unverändert lassen.
           </span>
           <div class="btn-row" style="margin-top: 8px;">

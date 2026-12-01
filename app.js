@@ -216,19 +216,43 @@
     var banner = $("setup-audio-banner");
     if (!banner) return;
 
+    var instrLabel = $("label-file-instrumental");
+    if (instrLabel) {
+      if (status.instrumentalReady) {
+        instrLabel.textContent =
+          status.instrumentalSource === "local_file"
+            ? "Lokal geladen: " + status.instrumentalFileName
+            : "Aus audio/ geladen (instrumental.mp3)";
+      } else {
+        instrLabel.textContent = "Nicht gefunden – Demo-Ton aktiv";
+      }
+    }
+
+    var vokalLabel = $("label-file-vokal");
+    if (vokalLabel) {
+      if (status.vokalReady) {
+        vokalLabel.textContent =
+          status.vokalSource === "local_file"
+            ? "Lokal geladen: " + status.vokalFileName
+            : "Aus audio/ geladen (vokal.mp3)";
+      } else {
+        vokalLabel.textContent = "Nicht gefunden – Demo-Ton aktiv";
+      }
+    }
+
     if (status.instrumentalReady && status.vokalReady) {
       banner.className = "banner banner--success";
       banner.innerHTML =
-        "<strong>Audio bereit:</strong> Beide MP3-Dateien (<code>instrumental.mp3</code> und <code>vokal.mp3</code>) wurden erfolgreich geladen.";
+        "<strong>Audio bereit:</strong> Beide Musikdateien (Instrumental &amp; Vokal) sind erfolgreich geladen.";
     } else {
       var missing = [];
-      if (!status.instrumentalReady) missing.push("<code>audio/instrumental.mp3</code>");
-      if (!status.vokalReady) missing.push("<code>audio/vokal.mp3</code>");
+      if (!status.instrumentalReady) missing.push("<code>Instrumental</code>");
+      if (!status.vokalReady) missing.push("<code>Vokal</code>");
       banner.className = "banner banner--info";
       banner.innerHTML =
-        "<strong>Demo-/Platzhalter-Audio aktiv:</strong> Noch nicht gefunden: " +
+        "<strong>Demo-/Platzhalter-Audio aktiv:</strong> Noch nicht geladen: " +
         missing.join(" &amp; ") +
-        ". Zum Testen wird ein eingebauter Web-Audio-Testton verwendet.";
+        ". Zum Testen wird ein eingebauter Web-Audio-Testton verwendet (alternativ lokale MP3-Dateien unten wählen).";
     }
 
     var calText = $("cal-status-text");
@@ -239,6 +263,39 @@
       } else {
         calText.textContent = "Kein Testton aktiv.";
       }
+    }
+  }
+
+  function registerServiceWorker() {
+    var statusEl = $("setup-offline-status");
+    var proto = window.location.protocol;
+    var host = window.location.hostname;
+
+    if (proto === "file:") {
+      if (statusEl) {
+        statusEl.textContent = "Lokaler Dateimodus (file://): Läuft vollständig ohne Internet.";
+      }
+      return;
+    }
+
+    var isSupportedOrigin = proto === "https:" || host === "localhost" || host === "127.0.0.1";
+    if ("serviceWorker" in navigator && isSupportedOrigin) {
+      navigator.serviceWorker
+        .register("./sw.js")
+        .then(function () {
+          if (statusEl) {
+            statusEl.textContent =
+              "Offline-Cache (Service Worker): Aktiv – App läuft nach dem ersten Laden auch ohne WLAN.";
+          }
+        })
+        .catch(function () {
+          if (statusEl) {
+            statusEl.textContent =
+              "Offline-Cache konnte nicht aktiviert werden (App läuft normal im Browser-Tab).";
+          }
+        });
+    } else if (statusEl) {
+      statusEl.textContent = "Browser-Modus aktiv (alle Daten bleiben lokal im Browser).";
     }
   }
 
@@ -1193,6 +1250,7 @@
   function initApp() {
     AUDIO.init();
     AUDIO.onStatusChange(updateAudioStatusBanner);
+    registerServiceWorker();
 
     buildRecallGrid();
     bindPartAConditionals();
@@ -1201,6 +1259,26 @@
     $("vl-select").value = getSavedVl();
     $("vl-select").addEventListener("change", renderVlSetup);
     $("is-reserve-checkbox").addEventListener("change", renderVlSetup);
+
+    $("btn-pick-instrumental").addEventListener("click", function () {
+      $("input-pick-instrumental").click();
+    });
+    $("input-pick-instrumental").addEventListener("change", function (ev) {
+      var file = ev.target.files && ev.target.files[0];
+      if (file) {
+        AUDIO.loadLocalFile("Instrumental", file);
+      }
+    });
+
+    $("btn-pick-vokal").addEventListener("click", function () {
+      $("input-pick-vokal").click();
+    });
+    $("input-pick-vokal").addEventListener("change", function (ev) {
+      var file = ev.target.files && ev.target.files[0];
+      if (file) {
+        AUDIO.loadLocalFile("Vokal", file);
+      }
+    });
 
     $("btn-cal-instrumental").addEventListener("click", function () {
       AUDIO.toggleCalibration("Instrumental");

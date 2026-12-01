@@ -19,13 +19,19 @@
       el: null,
       ready: false,
       error: false,
-      src: ""
+      src: "",
+      sourceType: "none",
+      fileName: "",
+      objectUrl: null
     },
     Vokal: {
       el: null,
       ready: false,
       error: false,
-      src: ""
+      src: "",
+      sourceType: "none",
+      fileName: "",
+      objectUrl: null
     }
   };
 
@@ -49,11 +55,36 @@
     }
   }
 
+  function bindTrackEvents(track, el, sourceTypeOnSuccess) {
+    el.addEventListener("canplaythrough", function () {
+      track.ready = true;
+      track.error = false;
+      track.sourceType = sourceTypeOnSuccess;
+      notifyStatus();
+    });
+
+    el.addEventListener("loadeddata", function () {
+      track.ready = true;
+      track.error = false;
+      track.sourceType = sourceTypeOnSuccess;
+      notifyStatus();
+    });
+
+    el.addEventListener("error", function () {
+      track.ready = false;
+      track.error = true;
+      track.sourceType = "none";
+      notifyStatus();
+    });
+  }
+
   function initAudioElement(key, src) {
     var track = tracks[key];
     track.src = src;
     track.ready = false;
     track.error = false;
+    track.sourceType = "none";
+    track.fileName = src;
 
     if (typeof Audio === "undefined") {
       track.error = true;
@@ -64,23 +95,7 @@
     el.preload = "auto";
     el.loop = true;
 
-    el.addEventListener("canplaythrough", function () {
-      track.ready = true;
-      track.error = false;
-      notifyStatus();
-    });
-
-    el.addEventListener("loadeddata", function () {
-      track.ready = true;
-      track.error = false;
-      notifyStatus();
-    });
-
-    el.addEventListener("error", function () {
-      track.ready = false;
-      track.error = true;
-      notifyStatus();
-    });
+    bindTrackEvents(track, el, "file");
 
     el.src = src;
     try {
@@ -89,6 +104,51 @@
       track.error = true;
     }
     track.el = el;
+  }
+
+  function loadLocalFile(condition, file) {
+    var track = tracks[condition];
+    if (!track || !file) return;
+
+    stopImmediate();
+
+    if (track.objectUrl && typeof URL !== "undefined" && URL.revokeObjectURL) {
+      try {
+        URL.revokeObjectURL(track.objectUrl);
+      } catch (e) {
+        // Ignore revoke error
+      }
+      track.objectUrl = null;
+    }
+
+    var url = URL.createObjectURL(file);
+    track.objectUrl = url;
+    track.src = url;
+    track.fileName = file.name || "lokale Datei";
+    track.sourceType = "local_file";
+    track.ready = false;
+    track.error = false;
+
+    if (typeof Audio === "undefined") {
+      track.error = true;
+      notifyStatus();
+      return;
+    }
+
+    var el = new Audio();
+    el.preload = "auto";
+    el.loop = true;
+
+    bindTrackEvents(track, el, "local_file");
+
+    el.src = url;
+    try {
+      el.load();
+    } catch (e) {
+      track.error = true;
+    }
+    track.el = el;
+    notifyStatus();
   }
 
   function init() {
@@ -240,7 +300,7 @@
 
     var stopped = false;
     return {
-      mode: "file",
+      mode: track.sourceType || "file",
       stop: function (fadeOutMs) {
         if (stopped) return Promise.resolve();
         stopped = true;
@@ -331,9 +391,15 @@
   }
 
   function getStatus() {
+    var instrReady = tracks.Instrumental.ready && !tracks.Instrumental.error;
+    var vokalReady = tracks.Vokal.ready && !tracks.Vokal.error;
     return {
-      instrumentalReady: tracks.Instrumental.ready && !tracks.Instrumental.error,
-      vokalReady: tracks.Vokal.ready && !tracks.Vokal.error,
+      instrumentalReady: instrReady,
+      vokalReady: vokalReady,
+      instrumentalSource: instrReady ? tracks.Instrumental.sourceType : "none",
+      vokalSource: vokalReady ? tracks.Vokal.sourceType : "none",
+      instrumentalFileName: tracks.Instrumental.fileName,
+      vokalFileName: tracks.Vokal.fileName,
       calibrationActiveCondition: calibrationActiveCondition
     };
   }
@@ -346,6 +412,7 @@
 
   var api = {
     init: init,
+    loadLocalFile: loadLocalFile,
     unlockAudio: unlockAudio,
     start: start,
     stopWithFade: stopWithFade,
