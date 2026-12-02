@@ -94,6 +94,40 @@
             </button>
           </div>
           <p class="muted" id="cal-status-text" style="margin-top: 8px;"></p>
+
+          <details class="calibration-guide">
+            <summary>Anleitung: So kalibrierst du die Kopfhörer auf ca. 60 dB(A)</summary>
+            <ol>
+              <li>
+                <strong>Kostenlose dB-App installieren:</strong> iOS: <em>NIOSH Sound Level Meter</em> (empfohlen, kostenlos &amp; werbefrei) oder <em>Decibel X</em> · Android: <em>Phyphox</em> (RWTH Aachen) oder <em>Decibel X</em> / <em>Sound Meter</em>.
+              </li>
+              <li>
+                <strong>Ruhigen Raum wählen:</strong> Das Grundgeräusch ohne Musik sollte unter 40 dB(A) liegen.
+              </li>
+              <li>
+                <strong>Testton starten:</strong> Oben auf „Testton Instrumental“ (bzw. „Vokal“) klicken – idealerweise bereits mit euren finalen, gleich laut normalisierten MP3-Dateien.
+              </li>
+              <li>
+                <strong>Smartphone richtig anlegen:</strong> Das <strong>untere Mikrofon</strong> des Smartphones dicht an bzw. in eine Kopfhörermuschel halten (Ohrmuschel leicht auf das Handy legen, Mikrofon nicht mit dem Finger verdecken).
+              </li>
+              <li>
+                <strong>Mittelwert (<code>LAeq</code>) ablesen:</strong> Über <strong>10–15 Sekunden</strong> messen und die <strong>Laptop-Systemlautstärke</strong> so regeln, dass der gemittelte Pegel (<code>LAeq</code> / Durchschnitt in dB(A)) stabil bei <strong>ca. 60 dB(A)</strong> (Zielbereich 58–62 dB(A)) liegt. Kurze Spitzen ignorieren.
+              </li>
+              <li>
+                <strong>Plausibilitäts-Check &amp; Stufe merken:</strong> 60 dB(A) entspricht einer <strong>ruhigen, normalen Gesprächslautstärke</strong> (gut hörbar, weder unangenehm laut noch flüsterleise). Notiere deine Einstellung unten und lasse sie für alle Testungen unverändert.
+              </li>
+            </ol>
+            <p class="muted" style="margin: 8px 0 0;">
+              <em>Methodischer Hinweis:</em> Nach Ellermeier &amp; Hellbrück (1998) ist der Irrelevant-Sound-Effekt zwischen ca. 50 und 75 dB(A) weitgehend lautstärkeunabhängig – Abweichungen von ±3–5 dB sind unkritisch, solange Instrumental &amp; Vokal identisch normalisiert sind.
+            </p>
+          </details>
+
+          <div class="cal-note-row">
+            <label class="question-hint" for="input-cal-volume" style="margin-bottom: 4px;">
+              Meine kalibrierte Laptop-Lautstärke (wird lokal gemerkt):
+            </label>
+            <input type="text" id="input-cal-volume" placeholder="z. B. 38 % / 6 Balken (Sony WH-1000XM5)" />
+          </div>
         </div>
 
         <div class="btn-row" style="justify-content: space-between;">

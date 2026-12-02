@@ -6,6 +6,7 @@
 
   var STORAGE_KEY = "uibk_musik_ag_sessions_v1";
   var VL_STORAGE_KEY = "uibk_musik_ag_vl_v1";
+  var CAL_VOLUME_STORAGE_KEY = "uibk_musik_ag_cal_vol_v1";
 
   var CFG = window.STUDY_CONFIG;
   var SCORING = window.StudyScoring;
@@ -1290,6 +1291,19 @@
     $("btn-cal-vokal").addEventListener("click", function () {
       AUDIO.toggleCalibration("Vokal");
       updateAudioStatusBanner();
+    });
+
+    try {
+      $("input-cal-volume").value = localStorage.getItem(CAL_VOLUME_STORAGE_KEY) || "";
+    } catch (e) {
+      // Ignore storage error
+    }
+    $("input-cal-volume").addEventListener("input", function () {
+      try {
+        localStorage.setItem(CAL_VOLUME_STORAGE_KEY, $("input-cal-volume").value);
+      } catch (e) {
+        // Ignore storage error
+      }
     });
 
     $("btn-start-session").addEventListener("click", startSessionFromSetup);

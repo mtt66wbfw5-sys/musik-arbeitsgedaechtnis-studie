@@ -37,8 +37,19 @@ Lege eure beiden auf gleiche Lautheit normalisierten Audiodateien in den Ordner 
 
 Lade `index.html` danach neu – das grüne Banner im VL-Setup bestätigt, dass beide MP3-Dateien erkannt wurden.
 
-### 3. Lautstärke auf ca. 60 dB kalibrieren
-Nutzt im VL-Setup die beiden Testton-Buttons und stellt die Laptop-Lautstärke mit angeschlossenen Kopfhörern mithilfe einer Schallpegelmesser-App auf ca. **60 dB(A)** ein.
+### 3. Lautstärke auf ca. 60 dB(A) kalibrieren
+Da jedes Laptop-Kopfhörer-Paar unterschiedlich laut ist, kalibriert jede:r Versuchsleiter:in das eigene Setup vor der ersten Testung einmalig:
+
+1. **Kostenlose dB-App installieren:**
+   - **iOS:** *NIOSH Sound Level Meter* (empfohlen, kostenlos & werbefrei) oder *Decibel X*
+   - **Android:** *Phyphox* (RWTH Aachen) oder *Decibel X* / *Sound Meter*
+2. **Ruhigen Raum wählen:** Grundgeräuschpegel ohne Musik sollte unter 40 dB(A) liegen.
+3. **Testton starten:** Im VL-Setup **„Testton Instrumental starten/stoppen“** anklicken (idealerweise bereits mit den finalen, auf identische Lautheit z. B. −14 LUFS normalisierten MP3-Dateien).
+4. **Smartphone richtig anlegen:** Das **untere Mikrofon** des Smartphones dicht an bzw. in eine Kopfhörermuschel halten (Ohrmuschel locker auf das Handy legen; Mikrofon nicht mit dem Finger verdecken).
+5. **Mittelwert (`LAeq`) ablesen:** Etwa **10–15 Sekunden** messen und die **Systemlautstärke am Laptop** so anpassen, dass der gemittelte Wert (`LAeq` / Durchschnitt in dB(A)) stabil im Bereich **58–62 dB(A)** liegt. Einzelne kurze Spitzen ignorieren.
+6. **Plausibilitäts-Check & Stufe merken:** 60 dB(A) entspricht einer **ruhigen, normalen Gesprächslautstärke** – gut hörbar, weder unangenehm laut noch flüsterleise. Die gefundene Systemlautstärke (z. B. `38 %` / `6 Balken`) direkt im Merkfeld des VL-Setups eintragen und für alle Testungen unverändert lassen.
+
+> *Methodischer Hinweis:* Laut Ellermeier & Hellbrück (1998) ist der *Irrelevant Sound Effect* zwischen ca. 50 und 75 dB(A) weitgehend lautstärkeunabhängig. Kleine Messungenauigkeiten von ±3–5 dB durch Smartphone-Mikrofone sind daher unkritisch – entscheidend ist, dass Instrumental- und Vokalversion gleich laut normalisiert sind.
 
 ---
 
