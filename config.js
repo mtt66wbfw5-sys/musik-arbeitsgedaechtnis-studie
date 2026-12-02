@@ -12,25 +12,25 @@ window.STUDY_CONFIG = {
 
   // Auf false setzen, sobald die finalen 15 VLMT-Substantive eingetragen wurden.
   // Hinweis erscheint ausschließlich im Versuchsleiter-Setup, niemals für Teilnehmende.
-  isPlaceholderWords: true,
+  isPlaceholderWords: false,
 
-  // 15 deutsche Substantive (Platzhalter – durch finale VLMT-Wortliste ersetzen)
+  // Finale 15 deutsche Substantive (feste Präsentationsreihenfolge)
   words: [
-    "Apfel",
-    "Brücke",
-    "Fenster",
-    "Stuhl",
+    "Tisch",
     "Wolke",
-    "Kerze",
     "Hammer",
-    "Gitarre",
-    "Spiegel",
-    "Koffer",
-    "Insel",
+    "Zitrone",
+    "Keller",
+    "Feder",
+    "Pfeife",
     "Mantel",
-    "Treppe",
-    "Bleistift",
-    "Fahrrad"
+    "Glas",
+    "Lampe",
+    "Spiegel",
+    "Wiesel",
+    "Brief",
+    "Gurke",
+    "Anker"
   ],
 
   timing: {

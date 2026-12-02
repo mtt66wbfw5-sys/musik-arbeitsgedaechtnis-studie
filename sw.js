@@ -2,7 +2,7 @@
  * Service Worker für echten Offline-Betrieb über GitHub Pages
  * Strategie: Network-first mit automatischem Cache-Fallback
  */
-var CACHE_NAME = "musik-ag-studie-v4";
+var CACHE_NAME = "musik-ag-studie-v5";
 
 var CORE_ASSETS = [
   "./",

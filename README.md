@@ -28,7 +28,7 @@ Abhängigkeitsfreie, **100 % offline-fähige Webanwendung** für das empirisch-e
 ## Wortliste & Musikdateien anpassen (vor Erhebungsstart)
 
 ### 1. Die 15 VLMT-Wörter eintragen
-Öffne `config.js` in einem beliebigen Texteditor und ersetze das Array `words` durch eure finalen 15 deutschen Substantive. Setze danach `isPlaceholderWords: false`.
+Die finalen 15 Substantive (`Tisch`, `Wolke`, `Hammer`, `Zitrone`, `Keller`, `Feder`, `Pfeife`, `Mantel`, `Glas`, `Lampe`, `Spiegel`, `Wiesel`, `Brief`, `Gurke`, `Anker`) sind bereits in `config.js` eingetragen (`isPlaceholderWords: false`). Falls ihr später noch Wörter anpassen möchtet, könnt ihr dort das Array `words` direkt bearbeiten.
 
 ### 2. Finale Musikdateien einbinden
 Lege eure beiden auf gleiche Lautheit normalisierten Audiodateien in den Ordner `audio/`:
