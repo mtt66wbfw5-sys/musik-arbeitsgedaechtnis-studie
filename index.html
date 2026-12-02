@@ -6,57 +6,110 @@
   <title>Studie: Musik &amp; Verbales Arbeitsgedächtnis (UIBK)</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <div id="app-shell" class="app-container">
-    <header class="study-header">
+<body data-mode="vl" data-screen="screen-vl-setup">
+  <header class="topbar">
+    <div class="topbar__inner">
       <div class="study-header__title" id="header-title">
         Universität Innsbruck · Empirisch-experimentelles Seminar
       </div>
-      <div class="study-header__step" id="header-step">Vorbereitung (VL)</div>
-    </header>
+      <div class="study-header__meta">
+        <span class="study-header__role">Versuchsleitung</span>
+        <div class="study-header__step" id="header-step">Vorbereitung (VL)</div>
+      </div>
+    </div>
+  </header>
+
+  <div id="app-shell" class="app-container">
+    <div id="vp-progress" class="vp-progress" hidden>
+      <div class="vp-progress__row">
+        <span class="vp-progress__label" id="vp-progress-label">Schritt 1 von 5</span>
+      </div>
+      <div class="vp-progress__track">
+        <div class="vp-progress__fill" id="vp-progress-fill"></div>
+      </div>
+    </div>
 
     <!-- ===================================================================== -->
     <!-- SCREEN 0: VERSUCHSLEITER-SETUP                                        -->
     <!-- ===================================================================== -->
     <section id="screen-vl-setup" class="screen">
       <div class="card">
-        <h1>Versuchsleiter-Setup (vor Übergabe an die VP)</h1>
-        <p class="muted">
-          Alle Daten werden <strong>ausschließlich lokal</strong> in diesem Browser gespeichert und können jederzeit als R-kompatible CSV-Datei exportiert werden.
-        </p>
+        <div class="setup-row-header">
+          <div>
+            <h1>Versuchsleiter-Setup</h1>
+            <p class="muted">
+              Vor Übergabe an die VP konfigurieren. Alle Daten bleiben <strong>ausschließlich lokal</strong> in diesem Browser.
+            </p>
+          </div>
+          <button type="button" class="btn btn--secondary btn--sm" id="btn-open-admin">
+            VL-Verwaltung &amp; CSV-Export (<span id="admin-count-badge">0</span>)
+          </button>
+        </div>
 
         <div id="setup-placeholder-banner" class="banner banner--warn" hidden>
-          <strong>Hinweis:</strong> In <code>config.js</code> ist aktuell noch die Platzhalter-Wortliste aktiv (<code>isPlaceholderWords: true</code>).
+          <div><strong>Hinweis:</strong> In <code>config.js</code> ist aktuell noch die Platzhalter-Wortliste aktiv (<code>isPlaceholderWords: true</code>).</div>
         </div>
 
         <div id="setup-audio-banner" class="banner banner--info">
           Audio-Status wird geprüft …
         </div>
-        <p class="muted" id="setup-offline-status" style="margin-bottom: 14px;"></p>
+        <p class="muted" id="setup-offline-status"></p>
+
+        <div class="metric-strip" aria-label="Lokale Erhebungsstatistik">
+          <div class="metric-strip__item">
+            <div class="metric-strip__label">Gesamt (behalten)</div>
+            <div class="metric-strip__value" id="setup-count-total">0</div>
+          </div>
+          <div class="metric-strip__item">
+            <div class="metric-strip__label">Stille</div>
+            <div class="metric-strip__value" id="setup-count-stille">0</div>
+          </div>
+          <div class="metric-strip__item">
+            <div class="metric-strip__label">Instrumental</div>
+            <div class="metric-strip__value" id="setup-count-instrumental">0</div>
+          </div>
+          <div class="metric-strip__item">
+            <div class="metric-strip__label">Vokal</div>
+            <div class="metric-strip__value" id="setup-count-vokal">0</div>
+          </div>
+        </div>
+        <p class="sr-only" id="local-counts-text"></p>
 
         <div class="setup-grid">
-          <div class="question-block">
+          <div class="question-block question-block--flush">
             <label class="question-label" for="vl-select">1. Versuchsleitung auswählen</label>
-            <select id="vl-select">
+            <select id="vl-select" class="sr-only" tabindex="-1" aria-hidden="true">
               <option value="Martin">Martin</option>
               <option value="Julius">Julius</option>
               <option value="Lillie">Lillie</option>
               <option value="Sirka">Sirka</option>
             </select>
-            <p class="muted" id="local-counts-text" style="margin-top: 10px;"></p>
+            <div class="segmented" id="vl-segmented" role="radiogroup" aria-label="Versuchsleitung">
+              <button type="button" class="segmented__btn" role="radio" aria-checked="true" data-value="Martin">Martin</button>
+              <button type="button" class="segmented__btn" role="radio" aria-checked="false" data-value="Julius">Julius</button>
+              <button type="button" class="segmented__btn" role="radio" aria-checked="false" data-value="Lillie">Lillie</button>
+              <button type="button" class="segmented__btn" role="radio" aria-checked="false" data-value="Sirka">Sirka</button>
+            </div>
           </div>
 
-          <div class="question-block">
+          <div class="question-block question-block--flush">
             <label class="question-label" for="condition-select">2. Bedingung für diese Testung</label>
-            <select id="condition-select">
+            <select id="condition-select" class="sr-only" tabindex="-1" aria-hidden="true">
               <option value="Stille">Stille</option>
               <option value="Instrumental">Instrumental</option>
               <option value="Vokal">Vokal</option>
             </select>
-            <button type="button" class="btn btn--secondary btn--sm" id="btn-random-condition" style="margin-top: 8px;">
-              Zufällig (ausbalanciert) zuweisen
-            </button>
-            <span class="question-hint" id="condition-auto-hint" style="margin-top: 8px;"></span>
+            <div class="condition-control-row">
+              <div class="segmented" id="condition-segmented" role="radiogroup" aria-label="Bedingung">
+                <button type="button" class="segmented__btn" role="radio" aria-checked="true" data-value="Stille">Stille</button>
+                <button type="button" class="segmented__btn" role="radio" aria-checked="false" data-value="Instrumental">Instrumental</button>
+                <button type="button" class="segmented__btn" role="radio" aria-checked="false" data-value="Vokal">Vokal</button>
+              </div>
+              <button type="button" class="btn btn--secondary btn--sm" id="btn-random-condition">
+                Neu auslosen
+              </button>
+            </div>
+            <span class="question-hint question-hint--spaced" id="condition-auto-hint"></span>
           </div>
         </div>
 
@@ -65,35 +118,44 @@
           <span class="question-hint">
             Optional (z. B. bei öffentlichem GitHub-Pages-Repo): Lokale MP3/WAV-Dateien bleiben ausschließlich auf diesem Laptop.
           </span>
-          <div class="audio-picker-list">
-            <div class="audio-picker-row">
-              <button type="button" class="btn btn--secondary btn--sm" id="btn-pick-instrumental">
-                Lokale Instrumental-Datei wählen
-              </button>
-              <input type="file" id="input-pick-instrumental" accept="audio/*" hidden />
-              <span class="muted" id="label-file-instrumental">Standard (audio/instrumental.mp3)</span>
+
+          <div class="audio-deck">
+            <div class="audio-deck__row">
+              <div class="audio-deck__info">
+                <span class="audio-deck__name">Instrumental</span>
+                <span class="muted" id="label-file-instrumental">Standard (audio/instrumental.mp3)</span>
+              </div>
+              <div class="audio-deck__actions">
+                <button type="button" class="btn btn--secondary btn--sm" id="btn-pick-instrumental">
+                  Lokale Datei wählen
+                </button>
+                <input type="file" id="input-pick-instrumental" accept="audio/*" hidden />
+                <button type="button" class="btn btn--secondary btn--sm btn--cal" id="btn-cal-instrumental" aria-pressed="false">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 3.2v9.6a.6.6 0 0 0 .92.5l7.6-4.8a.6.6 0 0 0 0-1L4.92 2.7A.6.6 0 0 0 4 3.2Z"/></svg>
+                  <span class="cal-btn-label">Testton starten</span>
+                </button>
+              </div>
             </div>
-            <div class="audio-picker-row">
-              <button type="button" class="btn btn--secondary btn--sm" id="btn-pick-vokal">
-                Lokale Vokal-Datei wählen
-              </button>
-              <input type="file" id="input-pick-vokal" accept="audio/*" hidden />
-              <span class="muted" id="label-file-vokal">Standard (audio/vokal.mp3)</span>
+
+            <div class="audio-deck__row">
+              <div class="audio-deck__info">
+                <span class="audio-deck__name">Vokal</span>
+                <span class="muted" id="label-file-vokal">Standard (audio/vokal.mp3)</span>
+              </div>
+              <div class="audio-deck__actions">
+                <button type="button" class="btn btn--secondary btn--sm" id="btn-pick-vokal">
+                  Lokale Datei wählen
+                </button>
+                <input type="file" id="input-pick-vokal" accept="audio/*" hidden />
+                <button type="button" class="btn btn--secondary btn--sm btn--cal" id="btn-cal-vokal" aria-pressed="false">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 3.2v9.6a.6.6 0 0 0 .92.5l7.6-4.8a.6.6 0 0 0 0-1L4.92 2.7A.6.6 0 0 0 4 3.2Z"/></svg>
+                  <span class="cal-btn-label">Testton starten</span>
+                </button>
+              </div>
             </div>
           </div>
 
-          <span class="question-hint" style="margin-top: 12px;">
-            Vor Eintreffen der VP die Systemlautstärke mit Kopfhörern auf ca. 60 dB(A) kalibrieren und für alle Durchgänge unverändert lassen.
-          </span>
-          <div class="btn-row" style="margin-top: 8px;">
-            <button type="button" class="btn btn--secondary btn--sm" id="btn-cal-instrumental">
-              Testton Instrumental starten/stoppen
-            </button>
-            <button type="button" class="btn btn--secondary btn--sm" id="btn-cal-vokal">
-              Testton Vokal starten/stoppen
-            </button>
-          </div>
-          <p class="muted" id="cal-status-text" style="margin-top: 8px;"></p>
+          <p class="muted" id="cal-status-text"></p>
 
           <details class="calibration-guide">
             <summary>Anleitung: So kalibrierst du die Kopfhörer auf ca. 60 dB(A)</summary>
@@ -105,7 +167,7 @@
                 <strong>Ruhigen Raum wählen:</strong> Das Grundgeräusch ohne Musik sollte unter 40 dB(A) liegen.
               </li>
               <li>
-                <strong>Testton starten:</strong> Oben auf „Testton Instrumental“ (bzw. „Vokal“) klicken – idealerweise bereits mit euren finalen, gleich laut normalisierten MP3-Dateien.
+                <strong>Testton starten:</strong> Oben auf „Testton starten“ (Instrumental bzw. Vokal) klicken – idealerweise bereits mit euren finalen, gleich laut normalisierten MP3-Dateien.
               </li>
               <li>
                 <strong>Smartphone richtig anlegen:</strong> Das <strong>untere Mikrofon</strong> des Smartphones dicht an bzw. in eine Kopfhörermuschel halten (Ohrmuschel leicht auf das Handy legen, Mikrofon nicht mit dem Finger verdecken).
@@ -117,25 +179,23 @@
                 <strong>Plausibilitäts-Check &amp; Stufe merken:</strong> 60 dB(A) entspricht einer <strong>ruhigen, normalen Gesprächslautstärke</strong> (gut hörbar, weder unangenehm laut noch flüsterleise). Notiere deine Einstellung unten und lasse sie für alle Testungen unverändert.
               </li>
             </ol>
-            <p class="muted" style="margin: 8px 0 0;">
+            <p class="muted calibration-guide__note">
               <em>Methodischer Hinweis:</em> Nach Ellermeier &amp; Hellbrück (1998) ist der Irrelevant-Sound-Effekt zwischen ca. 50 und 75 dB(A) weitgehend lautstärkeunabhängig – Abweichungen von ±3–5 dB sind unkritisch, solange Instrumental &amp; Vokal identisch normalisiert sind.
             </p>
           </details>
 
           <div class="cal-note-row">
-            <label class="question-hint" for="input-cal-volume" style="margin-bottom: 4px;">
+            <label class="question-hint" for="input-cal-volume">
               Meine kalibrierte Laptop-Lautstärke (wird lokal gemerkt):
             </label>
             <input type="text" id="input-cal-volume" placeholder="z. B. 38 % / 6 Balken (Sony WH-1000XM5)" />
           </div>
         </div>
 
-        <div class="btn-row" style="justify-content: space-between;">
+        <div class="btn-row">
           <button type="button" class="btn btn--primary" id="btn-start-session">
-            Session starten &amp; Laptop an VP übergeben
-          </button>
-          <button type="button" class="btn btn--secondary" id="btn-open-admin">
-            VL-Verwaltung &amp; CSV-Export (<span id="admin-count-badge">0</span>)
+            <span>Session starten &amp; Laptop an VP übergeben</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10"/><path d="m9 4 4 4-4 4"/></svg>
           </button>
         </div>
       </div>
@@ -145,7 +205,7 @@
     <!-- SCREEN 1: STUDIENINFORMATION, EINWILLIGUNG & VP-CODE                  -->
     <!-- ===================================================================== -->
     <section id="screen-consent" class="screen" hidden>
-      <div class="card">
+      <div class="card prose">
         <h1>Information zur Studienteilnahme</h1>
         <p>
           Vielen Dank für dein Interesse an unserer Untersuchung im Rahmen des <em>Empirisch-experimentellen Seminars (LV 720413)</em> am Institut für Psychologie der <strong>Universität Innsbruck</strong>!
@@ -157,11 +217,11 @@
           <li><strong>Anonymität &amp; Datenschutz:</strong> Deine Angaben werden ausschließlich lokal und mithilfe eines selbst erstellten anonymen Codes gespeichert. Ein Rückschluss auf deine Person ist nicht möglich.</li>
         </ul>
 
-        <div id="consent-error" class="banner banner--error" hidden></div>
+        <div id="consent-error" class="banner banner--error" role="alert" hidden></div>
 
         <div class="question-block" id="q-einwilligung">
           <span class="question-label">Einwilligungserklärung</span>
-          <label class="radio-option">
+          <label class="radio-option consent-check">
             <input type="checkbox" id="consent-checkbox" />
             <span>
               Ich habe die Studieninformation gelesen, bin mindestens 18 Jahre alt und erkläre mich freiwillig mit der Teilnahme sowie der anonymisierten Auswertung meiner Daten einverstanden.
@@ -188,8 +248,17 @@
               <input type="text" id="vp-own" maxlength="2" autocomplete="off" placeholder="IN" />
             </div>
           </div>
-          <div class="vp-code-preview">
-            Mein VP-Code: <span id="vp-code-preview-text">______</span>
+          <div class="vp-code-slots" id="vp-code-slots" aria-live="polite">
+            <span class="vp-code-slots__prefix">Mein VP-Code:</span>
+            <span class="vp-code-slot vp-code-slot--empty" data-slot="0">_</span>
+            <span class="vp-code-slot vp-code-slot--empty" data-slot="1">_</span>
+            <span class="vp-code-sep" aria-hidden="true">·</span>
+            <span class="vp-code-slot vp-code-slot--empty" data-slot="2">_</span>
+            <span class="vp-code-slot vp-code-slot--empty" data-slot="3">_</span>
+            <span class="vp-code-sep" aria-hidden="true">·</span>
+            <span class="vp-code-slot vp-code-slot--empty" data-slot="4">_</span>
+            <span class="vp-code-slot vp-code-slot--empty" data-slot="5">_</span>
+            <span id="vp-code-preview-text" class="sr-only">______</span>
           </div>
         </div>
 
@@ -207,9 +276,9 @@
     <section id="screen-part-a" class="screen" hidden>
       <div class="card">
         <h1>Teil A: Fragen zu deiner Person &amp; musikalischen Erfahrung</h1>
-        <p class="muted">Bitte beantworte die folgenden kurzen Fragen vor Beginn der Gedächtnisaufgabe.</p>
+        <p class="lead-copy">Bitte beantworte die folgenden kurzen Fragen vor Beginn der Gedächtnisaufgabe.</p>
 
-        <div id="part-a-error" class="banner banner--error" hidden></div>
+        <div id="part-a-error" class="banner banner--error" role="alert" hidden></div>
 
         <h2>A1. Demographische Angaben &amp; Teilnahmevoraussetzungen</h2>
 
@@ -248,7 +317,7 @@
             <label class="radio-option"><input type="radio" name="deutsch_erstsprache" value="1" /> Ja</label>
             <label class="radio-option"><input type="radio" name="deutsch_erstsprache" value="0" /> Nein</label>
           </div>
-          <div id="wrap-deutsch-niveau" hidden style="margin-top: 12px;">
+          <div id="wrap-deutsch-niveau" class="conditional-branch" hidden>
             <span class="question-hint">Falls nein, wie schätzt du deine Deutschkenntnisse ein?</span>
             <div class="radio-group">
               <label class="radio-option"><input type="radio" name="deutsch_niveau" value="C1_C2" /> C1 / C2 (fließend / nahezu muttersprachlich)</label>
@@ -282,13 +351,13 @@
               <span>7 = sehr wach / hochkonzentriert</span>
             </div>
             <div class="likert-scale">
-              <label class="likert-item"><input type="radio" name="wachheit" value="1" /><span>1</span></label>
-              <label class="likert-item"><input type="radio" name="wachheit" value="2" /><span>2</span></label>
-              <label class="likert-item"><input type="radio" name="wachheit" value="3" /><span>3</span></label>
-              <label class="likert-item"><input type="radio" name="wachheit" value="4" /><span>4</span></label>
-              <label class="likert-item"><input type="radio" name="wachheit" value="5" /><span>5</span></label>
-              <label class="likert-item"><input type="radio" name="wachheit" value="6" /><span>6</span></label>
-              <label class="likert-item"><input type="radio" name="wachheit" value="7" /><span>7</span></label>
+              <label class="likert-item"><input type="radio" name="wachheit" value="1" /><span class="likert-item__box">1</span></label>
+              <label class="likert-item"><input type="radio" name="wachheit" value="2" /><span class="likert-item__box">2</span></label>
+              <label class="likert-item"><input type="radio" name="wachheit" value="3" /><span class="likert-item__box">3</span></label>
+              <label class="likert-item"><input type="radio" name="wachheit" value="4" /><span class="likert-item__box">4</span></label>
+              <label class="likert-item"><input type="radio" name="wachheit" value="5" /><span class="likert-item__box">5</span></label>
+              <label class="likert-item"><input type="radio" name="wachheit" value="6" /><span class="likert-item__box">6</span></label>
+              <label class="likert-item"><input type="radio" name="wachheit" value="7" /><span class="likert-item__box">7</span></label>
             </div>
           </div>
         </div>
@@ -303,7 +372,7 @@
           </div>
         </div>
 
-        <div id="wrap-musik-details" hidden>
+        <div id="wrap-musik-details" class="conditional-branch" hidden>
           <div class="question-block" id="q-musik-jahre">
             <label class="question-label" for="input-musik-jahre">
               9. Wie viele Jahre insgesamt hast du ein Instrument gespielt und/oder Gesangsunterricht genommen?
@@ -320,7 +389,7 @@
               <label class="radio-option"><input type="radio" name="musik_aktiv" value="0" /> Nein</label>
               <label class="radio-option"><input type="radio" name="musik_aktiv" value="1" /> Ja</label>
             </div>
-            <div id="wrap-musik-stunden" hidden style="margin-top: 10px;">
+            <div id="wrap-musik-stunden" class="conditional-branch" hidden>
               <label class="question-hint" for="input-musik-stunden">Falls ja, ca. wie viele Stunden pro Woche?</label>
               <input type="number" id="input-musik-stunden" class="input-short" min="0" max="80" step="0.5" placeholder="Std./Woche" />
             </div>
@@ -332,15 +401,12 @@
         <div class="question-block" id="q-lern-freq">
           <span class="question-label">11. Wie häufig hörst du Musik, während du für die Uni lernst oder liest?</span>
           <div class="likert-wrap">
-            <div class="likert-anchors">
-              <span>1 = nie · 2 = selten · 3 = manchmal · 4 = oft · 5 = immer</span>
-            </div>
-            <div class="likert-scale likert-scale--5">
-              <label class="likert-item"><input type="radio" name="lerngewohnheit_freq" value="1" /><span>1</span></label>
-              <label class="likert-item"><input type="radio" name="lerngewohnheit_freq" value="2" /><span>2</span></label>
-              <label class="likert-item"><input type="radio" name="lerngewohnheit_freq" value="3" /><span>3</span></label>
-              <label class="likert-item"><input type="radio" name="lerngewohnheit_freq" value="4" /><span>4</span></label>
-              <label class="likert-item"><input type="radio" name="lerngewohnheit_freq" value="5" /><span>5</span></label>
+            <div class="likert-scale likert-scale--5 likert-scale--labeled">
+              <label class="likert-item"><input type="radio" name="lerngewohnheit_freq" value="1" /><span class="likert-item__box"><span>1</span><span class="likert-item__caption">nie</span></span></label>
+              <label class="likert-item"><input type="radio" name="lerngewohnheit_freq" value="2" /><span class="likert-item__box"><span>2</span><span class="likert-item__caption">selten</span></span></label>
+              <label class="likert-item"><input type="radio" name="lerngewohnheit_freq" value="3" /><span class="likert-item__box"><span>3</span><span class="likert-item__caption">manchmal</span></span></label>
+              <label class="likert-item"><input type="radio" name="lerngewohnheit_freq" value="4" /><span class="likert-item__box"><span>4</span><span class="likert-item__caption">oft</span></span></label>
+              <label class="likert-item"><input type="radio" name="lerngewohnheit_freq" value="5" /><span class="likert-item__box"><span>5</span><span class="likert-item__caption">immer</span></span></label>
             </div>
           </div>
         </div>
@@ -363,13 +429,13 @@
               <span>7 = lenkt mich sehr stark ab</span>
             </div>
             <div class="likert-scale">
-              <label class="likert-item"><input type="radio" name="lerngewohnheit_ablenkung" value="1" /><span>1</span></label>
-              <label class="likert-item"><input type="radio" name="lerngewohnheit_ablenkung" value="2" /><span>2</span></label>
-              <label class="likert-item"><input type="radio" name="lerngewohnheit_ablenkung" value="3" /><span>3</span></label>
-              <label class="likert-item"><input type="radio" name="lerngewohnheit_ablenkung" value="4" /><span>4</span></label>
-              <label class="likert-item"><input type="radio" name="lerngewohnheit_ablenkung" value="5" /><span>5</span></label>
-              <label class="likert-item"><input type="radio" name="lerngewohnheit_ablenkung" value="6" /><span>6</span></label>
-              <label class="likert-item"><input type="radio" name="lerngewohnheit_ablenkung" value="7" /><span>7</span></label>
+              <label class="likert-item"><input type="radio" name="lerngewohnheit_ablenkung" value="1" /><span class="likert-item__box">1</span></label>
+              <label class="likert-item"><input type="radio" name="lerngewohnheit_ablenkung" value="2" /><span class="likert-item__box">2</span></label>
+              <label class="likert-item"><input type="radio" name="lerngewohnheit_ablenkung" value="3" /><span class="likert-item__box">3</span></label>
+              <label class="likert-item"><input type="radio" name="lerngewohnheit_ablenkung" value="4" /><span class="likert-item__box">4</span></label>
+              <label class="likert-item"><input type="radio" name="lerngewohnheit_ablenkung" value="5" /><span class="likert-item__box">5</span></label>
+              <label class="likert-item"><input type="radio" name="lerngewohnheit_ablenkung" value="6" /><span class="likert-item__box">6</span></label>
+              <label class="likert-item"><input type="radio" name="lerngewohnheit_ablenkung" value="7" /><span class="likert-item__box">7</span></label>
             </div>
           </div>
         </div>
@@ -386,7 +452,7 @@
     <!-- SCREEN 3: AUFGABEN-INSTRUKTION & KOPFHÖRER                            -->
     <!-- ===================================================================== -->
     <section id="screen-instruction" class="screen" hidden>
-      <div class="card">
+      <div class="card prose">
         <h1>Anleitung zur Gedächtnisaufgabe</h1>
         <p>
           Jetzt kommt die eigentliche Gedächtnisaufgabe. Du wirst gleich nacheinander <strong>15 Wörter</strong> in der Mitte des Bildschirms sehen. Jedes Wort wird nur kurz eingeblendet, insgesamt dauert die Präsentation etwa eine halbe Minute. Deine Aufgabe ist es, dir möglichst viele dieser Wörter zu merken.
@@ -398,8 +464,24 @@
           Zuerst siehst du für 5 Sekunden ein Kreuz (<strong>+</strong>) in der Mitte, dann beginnen die Wörter. Sobald alle 15 Wörter gezeigt wurden, erscheint auf dem Bildschirm <strong>„STOPP“</strong>. Dann setzt du bitte die Kopfhörer ab und tippst sofort alle Wörter ein, an die du dich erinnerst. Die Reihenfolge ist dabei egal.
         </p>
 
+        <div class="phase-strip" aria-label="Ablauf der Gedächtnisaufgabe">
+          <div class="phase-strip__item">
+            <div class="phase-strip__step">1. Fixationskreuz (+)</div>
+            <div class="phase-strip__desc">5 Sekunden Vorbereitung</div>
+          </div>
+          <div class="phase-strip__item">
+            <div class="phase-strip__step">2. 15 Wörter merken</div>
+            <div class="phase-strip__desc">ca. 30 Sekunden Anzeige</div>
+          </div>
+          <div class="phase-strip__item">
+            <div class="phase-strip__step">3. STOPP &amp; Abruf</div>
+            <div class="phase-strip__desc">Kopfhörer absetzen, eintippen</div>
+          </div>
+        </div>
+
         <div class="banner banner--info">
-          <strong>Bitte setze jetzt die Kopfhörer auf.</strong> Wenn du bereit bist und keine Fragen mehr hast, klicke auf „Aufgabe starten“.
+          <svg class="banner__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+          <div><strong>Bitte setze jetzt die Kopfhörer auf.</strong> Wenn du bereit bist und keine Fragen mehr hast, klicke auf „Aufgabe starten“.</div>
         </div>
 
         <div class="btn-row">
@@ -422,12 +504,18 @@
     <!-- ===================================================================== -->
     <section id="screen-transition" class="screen" hidden>
       <div class="card transition-box">
+        <div class="transition-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+        </div>
         <div class="transition-stop">STOPP</div>
         <h1>Bitte setze jetzt die Kopfhörer ab!</h1>
+        <div class="progress-track transition-progress">
+          <div class="progress-fill" id="transition-progress-fill"></div>
+        </div>
         <p class="muted" id="transition-countdown-text">
           Der Abruf startet automatisch in 8 Sekunden oder direkt per Klick.
         </p>
-        <div class="btn-row" style="justify-content: center;">
+        <div class="btn-row btn-row--center">
           <button type="button" class="btn btn--primary" id="btn-start-recall">
             Abruf jetzt starten
           </button>
@@ -442,8 +530,8 @@
       <div class="card">
         <div class="recall-header">
           <div>
-            <h1 style="margin-bottom: 4px;">Teil B: Wörter aufschreiben</h1>
-            <p class="muted" style="margin-bottom: 0;">
+            <h1>Teil B: Wörter aufschreiben</h1>
+            <p class="muted">
               Tippe alle Wörter ein, an die du dich erinnerst (Reihenfolge egal, mit Enter zum nächsten Feld).
             </p>
           </div>
@@ -460,7 +548,7 @@
           <!-- 15 Eingabefelder werden durch app.js erzeugt -->
         </div>
 
-        <div class="btn-row" style="justify-content: space-between;">
+        <div class="btn-row btn-row--between">
           <span class="muted" id="recall-early-hint">
             Bitte nutze die Zeit, um in Ruhe zu überlegen.
           </span>
@@ -477,9 +565,9 @@
     <section id="screen-part-c" class="screen" hidden>
       <div class="card">
         <h1>Teil C: Abschließende Fragen</h1>
-        <p class="muted">Zum Schluss bitten wir dich noch um einige kurze Rückmeldungen zur Aufgabe.</p>
+        <p class="lead-copy">Zum Schluss bitten wir dich noch um einige kurze Rückmeldungen zur Aufgabe.</p>
 
-        <div id="part-c-error" class="banner banner--error" hidden></div>
+        <div id="part-c-error" class="banner banner--error" role="alert" hidden></div>
 
         <h2>C1. Fragen zur Aufgabe</h2>
 
@@ -491,13 +579,13 @@
               <span>7 = sehr schwierig</span>
             </div>
             <div class="likert-scale">
-              <label class="likert-item"><input type="radio" name="aufgabe_schwierigkeit" value="1" /><span>1</span></label>
-              <label class="likert-item"><input type="radio" name="aufgabe_schwierigkeit" value="2" /><span>2</span></label>
-              <label class="likert-item"><input type="radio" name="aufgabe_schwierigkeit" value="3" /><span>3</span></label>
-              <label class="likert-item"><input type="radio" name="aufgabe_schwierigkeit" value="4" /><span>4</span></label>
-              <label class="likert-item"><input type="radio" name="aufgabe_schwierigkeit" value="5" /><span>5</span></label>
-              <label class="likert-item"><input type="radio" name="aufgabe_schwierigkeit" value="6" /><span>6</span></label>
-              <label class="likert-item"><input type="radio" name="aufgabe_schwierigkeit" value="7" /><span>7</span></label>
+              <label class="likert-item"><input type="radio" name="aufgabe_schwierigkeit" value="1" /><span class="likert-item__box">1</span></label>
+              <label class="likert-item"><input type="radio" name="aufgabe_schwierigkeit" value="2" /><span class="likert-item__box">2</span></label>
+              <label class="likert-item"><input type="radio" name="aufgabe_schwierigkeit" value="3" /><span class="likert-item__box">3</span></label>
+              <label class="likert-item"><input type="radio" name="aufgabe_schwierigkeit" value="4" /><span class="likert-item__box">4</span></label>
+              <label class="likert-item"><input type="radio" name="aufgabe_schwierigkeit" value="5" /><span class="likert-item__box">5</span></label>
+              <label class="likert-item"><input type="radio" name="aufgabe_schwierigkeit" value="6" /><span class="likert-item__box">6</span></label>
+              <label class="likert-item"><input type="radio" name="aufgabe_schwierigkeit" value="7" /><span class="likert-item__box">7</span></label>
             </div>
           </div>
         </div>
@@ -510,13 +598,13 @@
               <span>7 = sehr gut</span>
             </div>
             <div class="likert-scale">
-              <label class="likert-item"><input type="radio" name="konzentration_task" value="1" /><span>1</span></label>
-              <label class="likert-item"><input type="radio" name="konzentration_task" value="2" /><span>2</span></label>
-              <label class="likert-item"><input type="radio" name="konzentration_task" value="3" /><span>3</span></label>
-              <label class="likert-item"><input type="radio" name="konzentration_task" value="4" /><span>4</span></label>
-              <label class="likert-item"><input type="radio" name="konzentration_task" value="5" /><span>5</span></label>
-              <label class="likert-item"><input type="radio" name="konzentration_task" value="6" /><span>6</span></label>
-              <label class="likert-item"><input type="radio" name="konzentration_task" value="7" /><span>7</span></label>
+              <label class="likert-item"><input type="radio" name="konzentration_task" value="1" /><span class="likert-item__box">1</span></label>
+              <label class="likert-item"><input type="radio" name="konzentration_task" value="2" /><span class="likert-item__box">2</span></label>
+              <label class="likert-item"><input type="radio" name="konzentration_task" value="3" /><span class="likert-item__box">3</span></label>
+              <label class="likert-item"><input type="radio" name="konzentration_task" value="4" /><span class="likert-item__box">4</span></label>
+              <label class="likert-item"><input type="radio" name="konzentration_task" value="5" /><span class="likert-item__box">5</span></label>
+              <label class="likert-item"><input type="radio" name="konzentration_task" value="6" /><span class="likert-item__box">6</span></label>
+              <label class="likert-item"><input type="radio" name="konzentration_task" value="7" /><span class="likert-item__box">7</span></label>
             </div>
           </div>
         </div>
@@ -537,7 +625,7 @@
             <label class="radio-option"><input type="radio" name="stoerung_jn" value="0" /> Nein</label>
             <label class="radio-option"><input type="radio" name="stoerung_jn" value="1" /> Ja</label>
           </div>
-          <div id="wrap-stoerung-text" hidden style="margin-top: 10px;">
+          <div id="wrap-stoerung-text" class="conditional-branch" hidden>
             <label class="question-hint" for="input-stoerung-text">Falls ja, welche Störung gab es?</label>
             <input type="text" id="input-stoerung-text" placeholder="Kurze Beschreibung" />
           </div>
@@ -555,13 +643,13 @@
                 <span>7 = sehr vertraut / kenne ich sehr gut</span>
               </div>
               <div class="likert-scale">
-                <label class="likert-item"><input type="radio" name="vertrautheit" value="1" /><span>1</span></label>
-                <label class="likert-item"><input type="radio" name="vertrautheit" value="2" /><span>2</span></label>
-                <label class="likert-item"><input type="radio" name="vertrautheit" value="3" /><span>3</span></label>
-                <label class="likert-item"><input type="radio" name="vertrautheit" value="4" /><span>4</span></label>
-                <label class="likert-item"><input type="radio" name="vertrautheit" value="5" /><span>5</span></label>
-                <label class="likert-item"><input type="radio" name="vertrautheit" value="6" /><span>6</span></label>
-                <label class="likert-item"><input type="radio" name="vertrautheit" value="7" /><span>7</span></label>
+                <label class="likert-item"><input type="radio" name="vertrautheit" value="1" /><span class="likert-item__box">1</span></label>
+                <label class="likert-item"><input type="radio" name="vertrautheit" value="2" /><span class="likert-item__box">2</span></label>
+                <label class="likert-item"><input type="radio" name="vertrautheit" value="3" /><span class="likert-item__box">3</span></label>
+                <label class="likert-item"><input type="radio" name="vertrautheit" value="4" /><span class="likert-item__box">4</span></label>
+                <label class="likert-item"><input type="radio" name="vertrautheit" value="5" /><span class="likert-item__box">5</span></label>
+                <label class="likert-item"><input type="radio" name="vertrautheit" value="6" /><span class="likert-item__box">6</span></label>
+                <label class="likert-item"><input type="radio" name="vertrautheit" value="7" /><span class="likert-item__box">7</span></label>
               </div>
             </div>
           </div>
@@ -583,13 +671,13 @@
                 <span>7 = gefällt mir sehr gut</span>
               </div>
               <div class="likert-scale">
-                <label class="likert-item"><input type="radio" name="gefallen" value="1" /><span>1</span></label>
-                <label class="likert-item"><input type="radio" name="gefallen" value="2" /><span>2</span></label>
-                <label class="likert-item"><input type="radio" name="gefallen" value="3" /><span>3</span></label>
-                <label class="likert-item"><input type="radio" name="gefallen" value="4" /><span>4</span></label>
-                <label class="likert-item"><input type="radio" name="gefallen" value="5" /><span>5</span></label>
-                <label class="likert-item"><input type="radio" name="gefallen" value="6" /><span>6</span></label>
-                <label class="likert-item"><input type="radio" name="gefallen" value="7" /><span>7</span></label>
+                <label class="likert-item"><input type="radio" name="gefallen" value="1" /><span class="likert-item__box">1</span></label>
+                <label class="likert-item"><input type="radio" name="gefallen" value="2" /><span class="likert-item__box">2</span></label>
+                <label class="likert-item"><input type="radio" name="gefallen" value="3" /><span class="likert-item__box">3</span></label>
+                <label class="likert-item"><input type="radio" name="gefallen" value="4" /><span class="likert-item__box">4</span></label>
+                <label class="likert-item"><input type="radio" name="gefallen" value="5" /><span class="likert-item__box">5</span></label>
+                <label class="likert-item"><input type="radio" name="gefallen" value="6" /><span class="likert-item__box">6</span></label>
+                <label class="likert-item"><input type="radio" name="gefallen" value="7" /><span class="likert-item__box">7</span></label>
               </div>
             </div>
           </div>
@@ -602,13 +690,13 @@
                 <span>7 = sehr stark abgelenkt</span>
               </div>
               <div class="likert-scale">
-                <label class="likert-item"><input type="radio" name="ablenkung_musik" value="1" /><span>1</span></label>
-                <label class="likert-item"><input type="radio" name="ablenkung_musik" value="2" /><span>2</span></label>
-                <label class="likert-item"><input type="radio" name="ablenkung_musik" value="3" /><span>3</span></label>
-                <label class="likert-item"><input type="radio" name="ablenkung_musik" value="4" /><span>4</span></label>
-                <label class="likert-item"><input type="radio" name="ablenkung_musik" value="5" /><span>5</span></label>
-                <label class="likert-item"><input type="radio" name="ablenkung_musik" value="6" /><span>6</span></label>
-                <label class="likert-item"><input type="radio" name="ablenkung_musik" value="7" /><span>7</span></label>
+                <label class="likert-item"><input type="radio" name="ablenkung_musik" value="1" /><span class="likert-item__box">1</span></label>
+                <label class="likert-item"><input type="radio" name="ablenkung_musik" value="2" /><span class="likert-item__box">2</span></label>
+                <label class="likert-item"><input type="radio" name="ablenkung_musik" value="3" /><span class="likert-item__box">3</span></label>
+                <label class="likert-item"><input type="radio" name="ablenkung_musik" value="4" /><span class="likert-item__box">4</span></label>
+                <label class="likert-item"><input type="radio" name="ablenkung_musik" value="5" /><span class="likert-item__box">5</span></label>
+                <label class="likert-item"><input type="radio" name="ablenkung_musik" value="6" /><span class="likert-item__box">6</span></label>
+                <label class="likert-item"><input type="radio" name="ablenkung_musik" value="7" /><span class="likert-item__box">7</span></label>
               </div>
             </div>
           </div>
@@ -634,10 +722,10 @@
     <!-- SCREEN 8: DEBRIEFING                                                  -->
     <!-- ===================================================================== -->
     <section id="screen-debrief" class="screen" hidden>
-      <div class="card">
+      <div class="card prose">
         <h1>Vielen Dank für deine Teilnahme!</h1>
         <div class="banner banner--success">
-          Deine Antworten wurden erfolgreich und anonymisiert unter dem Code <strong id="debrief-vp-id"></strong> lokal gespeichert.
+          <div>Deine Antworten wurden erfolgreich und anonymisiert unter dem Code <strong id="debrief-vp-id"></strong> lokal gespeichert.</div>
         </div>
 
         <h2>Kurz zum Hintergrund unserer Studie</h2>
@@ -654,8 +742,8 @@
           Bitte gib der Versuchsleitung kurz Bescheid, dass du fertig bist.
         </p>
 
-        <div class="btn-row">
-          <button type="button" class="btn btn--secondary" id="btn-debrief-to-setup">
+        <div class="debrief-vl-footer">
+          <button type="button" class="btn btn--ghost btn--sm" id="btn-debrief-to-setup">
             Zurück zum VL-Menü (PIN erforderlich)
           </button>
         </div>
@@ -669,8 +757,8 @@
       <div class="card">
         <div class="recall-header">
           <div>
-            <h1 style="margin-bottom: 4px;">VL-Verwaltung &amp; R-Export</h1>
-            <p class="muted" style="margin-bottom: 0;">
+            <h1>VL-Verwaltung &amp; R-Export</h1>
+            <p class="muted">
               Prüfung der VLMT-Auszählung (Vier-Augen-Prinzip), Ausschlüsse und Export als <code>rohdaten_musik_ag.csv</code>.
             </p>
           </div>
@@ -679,36 +767,40 @@
           </button>
         </div>
 
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-card__label">Gesamt (behalten)</div>
-            <div class="kpi-card__value" id="kpi-total">0</div>
+        <div id="admin-status-banner" class="banner" role="status" hidden></div>
+
+        <div class="metric-strip" aria-label="Erhobene Datensätze je Bedingung">
+          <div class="metric-strip__item">
+            <div class="metric-strip__label">Gesamt (behalten)</div>
+            <div class="metric-strip__value" id="kpi-total">0</div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-card__label">Stille</div>
-            <div class="kpi-card__value" id="kpi-stille">0</div>
+          <div class="metric-strip__item">
+            <div class="metric-strip__label">Stille</div>
+            <div class="metric-strip__value" id="kpi-stille">0</div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-card__label">Instrumental</div>
-            <div class="kpi-card__value" id="kpi-instrumental">0</div>
+          <div class="metric-strip__item">
+            <div class="metric-strip__label">Instrumental</div>
+            <div class="metric-strip__value" id="kpi-instrumental">0</div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-card__label">Vokal</div>
-            <div class="kpi-card__value" id="kpi-vokal">0</div>
+          <div class="metric-strip__item">
+            <div class="metric-strip__label">Vokal</div>
+            <div class="metric-strip__value" id="kpi-vokal">0</div>
           </div>
         </div>
 
-        <div class="btn-row" style="margin-top: 0; margin-bottom: 18px;">
+        <div class="btn-row btn-row--toolbar">
           <button type="button" class="btn btn--primary" id="btn-export-csv">
             CSV für R exportieren (rohdaten_musik_ag.csv)
           </button>
-          <button type="button" class="btn btn--secondary" id="btn-export-json">
-            JSON-Backup speichern
-          </button>
-          <button type="button" class="btn btn--secondary" id="btn-import-json">
-            JSON-Backup zusammenführen
-          </button>
-          <input type="file" id="input-import-json" accept="application/json,.json" hidden />
+          <div class="btn-group">
+            <button type="button" class="btn btn--secondary" id="btn-export-json">
+              JSON-Backup speichern
+            </button>
+            <button type="button" class="btn btn--secondary" id="btn-import-json">
+              JSON-Backup zusammenführen
+            </button>
+            <input type="file" id="input-import-json" accept="application/json,.json" hidden />
+          </div>
         </div>
 
         <div class="table-wrap">
@@ -719,9 +811,9 @@
                 <th>VP-Code</th>
                 <th>VL</th>
                 <th>Bedingung</th>
-                <th>Korrekt</th>
-                <th>Intr.</th>
-                <th>Pers.</th>
+                <th class="num-col">Korrekt</th>
+                <th class="num-col">Intr.</th>
+                <th class="num-col">Pers.</th>
                 <th>Status</th>
                 <th>Aktion</th>
               </tr>
@@ -739,9 +831,9 @@
   <!-- MODAL: SCORING-REVIEW & AUSSCHLUSS-BEARBEITUNG                          -->
   <!-- ======================================================================= -->
   <div id="modal-review" class="modal-backdrop" hidden>
-    <div class="modal-card">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-review-title">
       <div class="recall-header">
-        <h2 style="margin: 0;">Session prüfen: <span id="modal-vp-id"></span></h2>
+        <h2 class="modal-card__title" id="modal-review-title">Session prüfen: <span id="modal-vp-id"></span></h2>
         <button type="button" class="btn btn--secondary btn--sm" id="btn-modal-close">Schließen</button>
       </div>
       <p class="muted" id="modal-meta-info"></p>
@@ -750,23 +842,23 @@
       <div class="review-chip-list" id="modal-word-details"></div>
 
       <div class="setup-grid">
-        <div class="question-block">
-          <label class="question-label" for="modal-korrekt">woerter_korrekt (0–15)</label>
+        <div class="question-block question-block--flush">
+          <label class="question-label" for="modal-korrekt">Korrekte Wörter (0–15) <code>woerter_korrekt</code></label>
           <input type="number" id="modal-korrekt" min="0" max="15" />
         </div>
-        <div class="question-block">
-          <label class="question-label" for="modal-intrusionen">intrusionen</label>
+        <div class="question-block question-block--flush">
+          <label class="question-label" for="modal-intrusionen">Intrusionen <code>intrusionen</code></label>
           <input type="number" id="modal-intrusionen" min="0" max="30" />
         </div>
       </div>
 
       <div class="setup-grid">
-        <div class="question-block">
-          <label class="question-label" for="modal-perseverationen">perseverationen</label>
+        <div class="question-block question-block--flush">
+          <label class="question-label" for="modal-perseverationen">Perseverationen <code>perseverationen</code></label>
           <input type="number" id="modal-perseverationen" min="0" max="30" />
         </div>
-        <div class="question-block">
-          <label class="question-label" for="modal-ausschluss">Ausschluss-Status</label>
+        <div class="question-block question-block--flush">
+          <label class="question-label" for="modal-ausschluss">Ausschluss-Status <code>ausschluss</code></label>
           <select id="modal-ausschluss">
             <option value="0">0 = behalten</option>
             <option value="1">1 = ausschließen</option>
@@ -776,16 +868,49 @@
 
       <div class="question-block">
         <label class="question-label" for="modal-ausschluss-grund">Ausschlussgrund / VL-Notiz (bei behalten optional)</label>
-        <input type="text" id="modal-ausschluss-grund" placeholder="z. B. Hoerbeeintraechtigung, Song_bekannt, Stoerung" />
+        <input type="text" id="modal-ausschluss-grund" class="input-full" placeholder="z. B. Hoerbeeintraechtigung, Song_bekannt, Stoerung" />
       </div>
 
-      <div class="btn-row" style="justify-content: space-between;">
+      <div class="btn-row btn-row--between">
         <button type="button" class="btn btn--danger btn--sm" id="btn-modal-delete">
           Datensatz löschen
         </button>
         <button type="button" class="btn btn--primary" id="btn-modal-save">
           Änderungen speichern
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: VERSUCHSLEITER-PIN                                               -->
+  <!-- ======================================================================= -->
+  <div id="modal-pin" class="modal-backdrop" hidden>
+    <div class="modal-card modal-card--sm" role="dialog" aria-modal="true" aria-labelledby="modal-pin-title">
+      <h2 class="modal-card__title" id="modal-pin-title">Versuchsleiter-Zugang</h2>
+      <p class="muted">Bitte Versuchsleiter-PIN eingeben, um fortzufahren.</p>
+      <div class="question-block question-block--flush">
+        <label class="question-label" for="input-pin-code">PIN</label>
+        <input type="password" id="input-pin-code" inputmode="numeric" autocomplete="off" placeholder="4-stellige PIN" />
+        <p class="field-error" id="pin-error-text" role="alert" hidden></p>
+      </div>
+      <div class="btn-row btn-row--between">
+        <button type="button" class="btn btn--secondary" id="btn-pin-cancel">Abbrechen</button>
+        <button type="button" class="btn btn--primary" id="btn-pin-confirm">Bestätigen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: BESTÄTIGUNG (STATT window.confirm)                               -->
+  <!-- ======================================================================= -->
+  <div id="modal-confirm" class="modal-backdrop" hidden>
+    <div class="modal-card modal-card--sm" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+      <h2 class="modal-card__title" id="confirm-modal-title">Bestätigung</h2>
+      <p id="confirm-modal-message"></p>
+      <div class="btn-row btn-row--between">
+        <button type="button" class="btn btn--secondary" id="btn-confirm-cancel">Abbrechen</button>
+        <button type="button" class="btn btn--primary" id="btn-confirm-ok">Bestätigen</button>
       </div>
     </div>
   </div>

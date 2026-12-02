@@ -25,6 +25,21 @@
     "screen-admin": "VL-Verwaltung"
   };
 
+  var VP_PROGRESS_STEPS = {
+    "screen-consent": { label: "Schritt 1 von 5 · Einwilligung & Code", pct: 20 },
+    "screen-part-a": { label: "Schritt 2 von 5 · Vorab-Fragebogen", pct: 40 },
+    "screen-instruction": { label: "Schritt 3 von 5 · Aufgaben-Anleitung", pct: 60 },
+    "screen-transition": { label: "Schritt 4 von 5 · Wortabruf", pct: 80 },
+    "screen-part-b": { label: "Schritt 4 von 5 · Wortabruf", pct: 80 },
+    "screen-part-c": { label: "Schritt 5 von 5 · Nachbefragung", pct: 100 },
+    "screen-debrief": { label: "Abgeschlossen (5 von 5)", pct: 100 }
+  };
+
+  var PLAY_ICON_SVG =
+    '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 3.2v9.6a.6.6 0 0 0 .92.5l7.6-4.8a.6.6 0 0 0 0-1L4.92 2.7A.6.6 0 0 0 4 3.2Z"/></svg>';
+  var STOP_ICON_SVG =
+    '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5"/></svg>';
+
   var state = {
     currentSession: null,
     experimentTimerIds: [],
@@ -36,7 +51,9 @@
     tabLeaveCount: 0,
     experimentActive: false,
     audioModus: "stille",
-    editingSessionIndex: -1
+    editingSessionIndex: -1,
+    pinSuccessCallback: null,
+    confirmCallback: null
   };
 
   function $(id) {
@@ -89,10 +106,12 @@
       screens[i].hidden = screens[i].id !== screenId;
     }
 
+    var isVlScreen = screenId === "screen-vl-setup" || screenId === "screen-admin";
+    document.body.setAttribute("data-mode", isVlScreen ? "vl" : "vp");
+    document.body.setAttribute("data-screen", screenId);
+
     var shell = $("app-shell");
-    if (screenId === "screen-experiment") {
-      shell.classList.remove("app-container--wide");
-    } else if (screenId === "screen-admin") {
+    if (screenId === "screen-admin") {
       shell.classList.add("app-container--wide");
     } else {
       shell.classList.remove("app-container--wide");
@@ -101,6 +120,18 @@
     var stepEl = $("header-step");
     if (stepEl) {
       stepEl.textContent = STEP_LABELS[screenId] || "";
+    }
+
+    var progressWrap = $("vp-progress");
+    var progressInfo = VP_PROGRESS_STEPS[screenId];
+    if (progressWrap) {
+      if (progressInfo) {
+        progressWrap.hidden = false;
+        $("vp-progress-label").textContent = progressInfo.label;
+        $("vp-progress-fill").style.width = progressInfo.pct + "%";
+      } else {
+        progressWrap.hidden = true;
+      }
     }
 
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -117,6 +148,10 @@
       var bad = container.querySelectorAll(".question-block--invalid");
       for (var i = 0; i < bad.length; i++) {
         bad[i].classList.remove("question-block--invalid");
+      }
+      var inlineErrors = container.querySelectorAll('[data-inline-error="1"]');
+      for (var j = 0; j < inlineErrors.length; j++) {
+        inlineErrors[j].parentNode.removeChild(inlineErrors[j]);
       }
     }
     var banner = $(errorBannerId);
@@ -136,10 +171,26 @@
       var block = $(invalidBlockId);
       if (block) {
         block.classList.add("question-block--invalid");
+        var inlineEl = document.createElement("p");
+        inlineEl.className = "field-error";
+        inlineEl.setAttribute("data-inline-error", "1");
+        inlineEl.setAttribute("role", "alert");
+        inlineEl.textContent = message;
+        block.appendChild(inlineEl);
         block.scrollIntoView({ behavior: "smooth", block: "center" });
       }
     } else if (banner) {
       banner.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  function syncSegmentedGroup(groupId, value) {
+    var group = $(groupId);
+    if (!group) return;
+    var btns = group.querySelectorAll(".segmented__btn");
+    for (var i = 0; i < btns.length; i++) {
+      var isSelected = btns[i].getAttribute("data-value") === value;
+      btns[i].setAttribute("aria-checked", isSelected ? "true" : "false");
     }
   }
 
@@ -176,6 +227,7 @@
     var chosen = candidates[Math.floor(Math.random() * candidates.length)];
 
     $("condition-select").value = chosen;
+    syncSegmentedGroup("condition-segmented", chosen);
     $("condition-auto-hint").textContent =
       "Zufällig ausbalanciert gewählt: " + chosen + " (jederzeit manuell änderbar).";
     return chosen;
@@ -184,6 +236,7 @@
   function renderVlSetup(autoSuggestCondition) {
     var vl = $("vl-select").value;
     setSavedVl(vl);
+    syncSegmentedGroup("vl-segmented", vl);
 
     var sessions = loadSessions();
     $("admin-count-badge").textContent = String(sessions.length);
@@ -198,6 +251,11 @@
     var cInstr = kept.filter(function (s) { return s.bedingung === "Instrumental"; }).length;
     var cVokal = kept.filter(function (s) { return s.bedingung === "Vokal"; }).length;
 
+    $("setup-count-total").textContent = String(kept.length);
+    $("setup-count-stille").textContent = String(cStille);
+    $("setup-count-instrumental").textContent = String(cInstr);
+    $("setup-count-vokal").textContent = String(cVokal);
+
     $("local-counts-text").textContent =
       "Auf diesem Laptop (behalten): " + kept.length +
       " Gesamt · Stille: " + cStille +
@@ -206,9 +264,24 @@
 
     if (autoSuggestCondition === true) {
       pickBalancedRandomCondition();
+    } else {
+      syncSegmentedGroup("condition-segmented", $("condition-select").value);
     }
 
     updateAudioStatusBanner();
+  }
+
+  function updateCalButtonState(btnId, isActive) {
+    var btn = $(btnId);
+    if (!btn) return;
+    btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+    if (isActive) {
+      btn.classList.add("is-playing");
+      btn.innerHTML = STOP_ICON_SVG + '<span class="cal-btn-label">Testton stoppen</span>';
+    } else {
+      btn.classList.remove("is-playing");
+      btn.innerHTML = PLAY_ICON_SVG + '<span class="cal-btn-label">Testton starten</span>';
+    }
   }
 
   function updateAudioStatusBanner() {
@@ -224,7 +297,7 @@
             ? "Lokal geladen: " + status.instrumentalFileName
             : "Aus audio/ geladen (instrumental.mp3)";
       } else {
-        instrLabel.textContent = "Nicht gefunden – Demo-Ton aktiv";
+        instrLabel.textContent = "Nicht gefunden (Demo-Ton aktiv)";
       }
     }
 
@@ -236,24 +309,27 @@
             ? "Lokal geladen: " + status.vokalFileName
             : "Aus audio/ geladen (vokal.mp3)";
       } else {
-        vokalLabel.textContent = "Nicht gefunden – Demo-Ton aktiv";
+        vokalLabel.textContent = "Nicht gefunden (Demo-Ton aktiv)";
       }
     }
 
     if (status.instrumentalReady && status.vokalReady) {
       banner.className = "banner banner--success";
       banner.innerHTML =
-        "<strong>Audio bereit:</strong> Beide Musikdateien (Instrumental &amp; Vokal) sind erfolgreich geladen.";
+        "<div><strong>Audio bereit:</strong> Beide Musikdateien (Instrumental &amp; Vokal) sind erfolgreich geladen.</div>";
     } else {
       var missing = [];
       if (!status.instrumentalReady) missing.push("<code>Instrumental</code>");
       if (!status.vokalReady) missing.push("<code>Vokal</code>");
       banner.className = "banner banner--info";
       banner.innerHTML =
-        "<strong>Demo-/Platzhalter-Audio aktiv:</strong> Noch nicht geladen: " +
+        "<div><strong>Demo-/Platzhalter-Audio aktiv:</strong> Noch nicht geladen: " +
         missing.join(" &amp; ") +
-        ". Zum Testen wird ein eingebauter Web-Audio-Testton verwendet (alternativ lokale MP3-Dateien unten wählen).";
+        ". Zum Testen wird ein eingebauter Web-Audio-Testton verwendet (alternativ lokale MP3-Dateien unten wählen).</div>";
     }
+
+    updateCalButtonState("btn-cal-instrumental", status.calibrationActiveCondition === "Instrumental");
+    updateCalButtonState("btn-cal-vokal", status.calibrationActiveCondition === "Vokal");
 
     var calText = $("cal-status-text");
     if (calText) {
@@ -285,7 +361,7 @@
         .then(function () {
           if (statusEl) {
             statusEl.textContent =
-              "Offline-Cache (Service Worker): Aktiv – App läuft nach dem ersten Laden auch ohne WLAN.";
+              "Offline-Cache (Service Worker): Aktiv. App läuft nach dem ersten Laden auch ohne WLAN.";
           }
         })
         .catch(function () {
@@ -395,6 +471,38 @@
 
     var preview = (m.padEnd(2, "_")) + (d.padEnd(2, "_")) + (o.padEnd(2, "_"));
     $("vp-code-preview-text").textContent = preview;
+
+    var slotsWrap = $("vp-code-slots");
+    if (slotsWrap) {
+      var slots = slotsWrap.querySelectorAll(".vp-code-slot");
+      for (var i = 0; i < 6; i++) {
+        var ch = preview.charAt(i) || "_";
+        if (slots[i]) {
+          slots[i].textContent = ch;
+          if (ch === "_") {
+            slots[i].classList.add("vp-code-slot--empty");
+          } else {
+            slots[i].classList.remove("vp-code-slot--empty");
+          }
+        }
+      }
+
+      var fullCode = m + d + o;
+      var dayNum = parseInt(d, 10);
+      var isComplete =
+        fullCode.length === 6 &&
+        /^[A-ZÄÖÜß]{2}[0-9]{2}[A-ZÄÖÜß]{2}$/i.test(fullCode) &&
+        !Number.isNaN(dayNum) &&
+        dayNum >= 1 &&
+        dayNum <= 31;
+
+      if (isComplete) {
+        slotsWrap.classList.add("vp-code-slots--complete");
+      } else {
+        slotsWrap.classList.remove("vp-code-slots--complete");
+      }
+    }
+
     return m + d + o;
   }
 
@@ -706,18 +814,26 @@
     state.transitionStartTs = performance.now();
     var maxSec = Math.round(CFG.timing.transitionMaxMs / 1000);
     var countdownEl = $("transition-countdown-text");
+    var progressEl = $("transition-progress-fill");
+    if (progressEl) {
+      progressEl.style.width = "100%";
+    }
     countdownEl.textContent =
       "Der Abruf startet automatisch in " + maxSec + " Sekunden oder direkt per Klick.";
 
     state.transitionIntervalId = setInterval(function () {
       var elapsedMs = performance.now() - state.transitionStartTs;
-      var remainingSec = Math.max(0, Math.ceil((CFG.timing.transitionMaxMs - elapsedMs) / 1000));
+      var remainingMs = Math.max(0, CFG.timing.transitionMaxMs - elapsedMs);
+      var remainingSec = Math.max(0, Math.ceil(remainingMs / 1000));
       countdownEl.textContent =
         "Der Abruf startet automatisch in " + remainingSec + " Sekunden oder direkt per Klick.";
+      if (progressEl) {
+        progressEl.style.width = Math.max(0, (remainingMs / CFG.timing.transitionMaxMs) * 100) + "%";
+      }
       if (elapsedMs >= CFG.timing.transitionMaxMs) {
         proceedToRecall();
       }
-    }, 200);
+    }, 150);
   }
 
   function proceedToRecall() {
@@ -748,6 +864,7 @@
       input.type = "text";
       input.id = "recall-word-" + i;
       input.className = "recall-input";
+      input.placeholder = " ";
       input.setAttribute("spellcheck", "false");
       input.setAttribute("autocomplete", "off");
       input.setAttribute("autocorrect", "off");
@@ -800,6 +917,7 @@
     $("recall-early-hint").textContent = "Bitte nutze die Zeit, um in Ruhe zu überlegen.";
     $("recall-timer-box").className = "timer-box";
     $("recall-timer-text").textContent = formatMmSs(CFG.timing.recallDurationMs / 1000);
+    $("recall-progress-fill").className = "progress-fill";
     $("recall-progress-fill").style.width = "100%";
 
     showScreen("screen-part-b");
@@ -817,28 +935,23 @@
 
       if (remainingMs <= 15000) {
         $("recall-timer-box").className = "timer-box timer-box--urgent";
+        $("recall-progress-fill").className = "progress-fill progress-fill--urgent";
       }
 
       if (elapsedMs >= CFG.timing.earlyFinishEnableAfterMs && finishBtn.disabled) {
         finishBtn.disabled = false;
-        finishBtn.textContent = "Mir fällt nichts mehr ein – weiter";
+        finishBtn.textContent = "Mir fällt nichts mehr ein, weiter";
       }
 
       if (remainingMs <= 0) {
-        finishPartBRecall(false);
+        finalizePartBRecall();
       }
     }, 200);
   }
 
-  function finishPartBRecall(isEarlyClick) {
+  function finalizePartBRecall() {
+    closeConfirmModal();
     if (state.recallEnded) return;
-
-    if (isEarlyClick) {
-      var ok = window.confirm(
-        "Bist du sicher, dass du die Eingabe beenden möchtest? Du kannst danach keine weiteren Wörter mehr eintragen."
-      );
-      if (!ok) return;
-    }
 
     state.recallEnded = true;
     if (state.recallIntervalId !== null) {
@@ -869,6 +982,24 @@
 
     preparePartC();
     showScreen("screen-part-c");
+  }
+
+  function finishPartBRecall(isEarlyClick) {
+    if (state.recallEnded) return;
+
+    if (isEarlyClick) {
+      openConfirmModal({
+        title: "Eingabe beenden?",
+        message:
+          "Bist du sicher, dass du die Eingabe beenden möchtest? Du kannst danach keine weiteren Wörter mehr eintragen.",
+        confirmLabel: "Eingabe beenden",
+        danger: false,
+        onConfirm: finalizePartBRecall
+      });
+      return;
+    }
+
+    finalizePartBRecall();
   }
 
   // =========================================================================
@@ -1002,18 +1133,73 @@
   }
 
   // =========================================================================
-  // SCREEN 8 & 9: DEBRIEFING, ADMIN-DASHBOARD & SCORING-REVIEW
+  // MODALS: PIN & BESTÄTIGUNG
   // =========================================================================
-  function requestAdminPin() {
-    var entered = window.prompt("Bitte Versuchsleiter-PIN eingeben:");
-    if (entered === null) return false;
-    if (entered.trim() !== String(CFG.adminPin)) {
-      window.alert("Falsche PIN.");
-      return false;
-    }
-    return true;
+  function openPinModal(onSuccess) {
+    state.pinSuccessCallback = typeof onSuccess === "function" ? onSuccess : null;
+    var input = $("input-pin-code");
+    var err = $("pin-error-text");
+    input.value = "";
+    err.hidden = true;
+    err.textContent = "";
+    $("modal-pin").hidden = false;
+    input.focus();
   }
 
+  function closePinModal() {
+    $("modal-pin").hidden = true;
+    state.pinSuccessCallback = null;
+  }
+
+  function submitPinModal() {
+    var input = $("input-pin-code");
+    var err = $("pin-error-text");
+    if (input.value.trim() !== String(CFG.adminPin)) {
+      err.textContent = "Falsche PIN. Bitte erneut versuchen.";
+      err.hidden = false;
+      input.focus();
+      input.select();
+      return;
+    }
+    var cb = state.pinSuccessCallback;
+    closePinModal();
+    if (cb) cb();
+  }
+
+  function openConfirmModal(opts) {
+    state.confirmCallback = opts && typeof opts.onConfirm === "function" ? opts.onConfirm : null;
+    $("confirm-modal-title").textContent = (opts && opts.title) || "Bestätigung";
+    $("confirm-modal-message").textContent = (opts && opts.message) || "";
+    var okBtn = $("btn-confirm-ok");
+    okBtn.textContent = (opts && opts.confirmLabel) || "Bestätigen";
+    okBtn.className = opts && opts.danger ? "btn btn--danger" : "btn btn--primary";
+    $("modal-confirm").hidden = false;
+    $("btn-confirm-cancel").focus();
+  }
+
+  function closeConfirmModal() {
+    $("modal-confirm").hidden = true;
+    state.confirmCallback = null;
+  }
+
+  function showAdminStatus(kind, message) {
+    var banner = $("admin-status-banner");
+    if (!banner) return;
+    banner.className = "banner banner--" + kind;
+    banner.textContent = message;
+    banner.hidden = false;
+  }
+
+  function clearAdminStatus() {
+    var banner = $("admin-status-banner");
+    if (!banner) return;
+    banner.hidden = true;
+    banner.textContent = "";
+  }
+
+  // =========================================================================
+  // SCREEN 8 & 9: DEBRIEFING, ADMIN-DASHBOARD & SCORING-REVIEW
+  // =========================================================================
   function renderAdminDashboard() {
     var sessions = loadSessions();
     var kept = sessions.filter(function (s) { return Number(s.ausschluss) !== 1; });
@@ -1054,9 +1240,9 @@
         "<td><strong>" + escapeHtml(s.vp_id) + "</strong></td>" +
         "<td>" + escapeHtml(s.vl) + "</td>" +
         "<td>" + escapeHtml(s.bedingung) + "</td>" +
-        "<td>" + escapeHtml(String(s.woerter_korrekt)) + " / 15</td>" +
-        "<td>" + escapeHtml(String(s.intrusionen)) + "</td>" +
-        "<td>" + escapeHtml(String(s.perseverationen)) + "</td>" +
+        '<td class="num-col">' + escapeHtml(String(s.woerter_korrekt)) + " / 15</td>" +
+        '<td class="num-col">' + escapeHtml(String(s.intrusionen)) + "</td>" +
+        '<td class="num-col">' + escapeHtml(String(s.perseverationen)) + "</td>" +
         "<td>" + statusBadge + "</td>" +
         '<td><button type="button" class="btn btn--secondary btn--sm" data-review-idx="' + i + '">Prüfen</button></td>';
 
@@ -1162,19 +1348,30 @@
     saveSessions(sessions);
     closeReviewModal();
     renderAdminDashboard();
+    showAdminStatus("success", "Änderungen an Datensatz " + sessions[idx].vp_id + " gespeichert.");
   }
 
   function deleteReviewSession() {
     var idx = state.editingSessionIndex;
     var sessions = loadSessions();
     if (!sessions[idx]) return;
-    if (!window.confirm("Datensatz " + sessions[idx].vp_id + " wirklich unwiderruflich löschen?")) {
-      return;
-    }
-    sessions.splice(idx, 1);
-    saveSessions(sessions);
-    closeReviewModal();
-    renderAdminDashboard();
+    var vpId = sessions[idx].vp_id;
+
+    openConfirmModal({
+      title: "Datensatz löschen?",
+      message: "Datensatz " + vpId + " wirklich unwiderruflich löschen?",
+      confirmLabel: "Unwiderruflich löschen",
+      danger: true,
+      onConfirm: function () {
+        var latest = loadSessions();
+        if (!latest[idx]) return;
+        latest.splice(idx, 1);
+        saveSessions(latest);
+        closeReviewModal();
+        renderAdminDashboard();
+        showAdminStatus("info", "Datensatz " + vpId + " wurde gelöscht.");
+      }
+    });
   }
 
   function downloadTextFile(filename, content, mimeType) {
@@ -1192,17 +1389,19 @@
   function handleExportCsv() {
     var sessions = loadSessions();
     if (sessions.length === 0) {
-      window.alert("Es sind noch keine Datensätze für den Export vorhanden.");
+      showAdminStatus("warn", "Es sind noch keine Datensätze für den Export vorhanden.");
       return;
     }
     var csv = SCORING.toCsv(sessions);
     downloadTextFile("rohdaten_musik_ag.csv", csv, "text/csv;charset=utf-8");
+    showAdminStatus("success", "CSV-Datei (rohdaten_musik_ag.csv) mit " + sessions.length + " Datensätzen exportiert.");
   }
 
   function handleExportJson() {
     var sessions = loadSessions();
     var json = JSON.stringify(sessions, null, 2);
     downloadTextFile("backup_musik_ag_" + todayIso() + ".json", json, "application/json;charset=utf-8");
+    showAdminStatus("success", "JSON-Backup mit " + sessions.length + " Datensätzen gespeichert.");
   }
 
   function handleImportJsonFile(ev) {
@@ -1213,7 +1412,7 @@
       try {
         var imported = JSON.parse(String(reader.result));
         if (!Array.isArray(imported)) {
-          window.alert("Ungültiges JSON-Format (Array erwartet).");
+          showAdminStatus("error", "Ungültiges JSON-Format (Array erwartet).");
           return;
         }
         var current = loadSessions();
@@ -1233,9 +1432,9 @@
         }
         saveSessions(current);
         renderAdminDashboard();
-        window.alert(added + " neue Datensätze erfolgreich zusammengeführt.");
+        showAdminStatus("success", added + " neue Datensätze erfolgreich zusammengeführt.");
       } catch (e) {
-        window.alert("Fehler beim Lesen der JSON-Datei.");
+        showAdminStatus("error", "Fehler beim Lesen der JSON-Datei.");
       }
       ev.target.value = "";
     };
@@ -1245,6 +1444,111 @@
   // =========================================================================
   // INITIALISIERUNG & EVENT-BINDINGS
   // =========================================================================
+  function bindSegmentedEvents() {
+    var vlGroup = $("vl-segmented");
+    if (vlGroup) {
+      vlGroup.addEventListener("click", function (ev) {
+        var btn = ev.target.closest(".segmented__btn");
+        if (!btn) return;
+        var val = btn.getAttribute("data-value");
+        $("vl-select").value = val;
+        renderVlSetup(false);
+      });
+    }
+
+    var condGroup = $("condition-segmented");
+    if (condGroup) {
+      condGroup.addEventListener("click", function (ev) {
+        var btn = ev.target.closest(".segmented__btn");
+        if (!btn) return;
+        var val = btn.getAttribute("data-value");
+        $("condition-select").value = val;
+        syncSegmentedGroup("condition-segmented", val);
+        $("condition-auto-hint").textContent = "Manuell ausgewählt: " + val + ".";
+      });
+    }
+  }
+
+  function bindVpCodeEvents() {
+    var motherEl = $("vp-mother");
+    var dayEl = $("vp-day");
+    var ownEl = $("vp-own");
+
+    motherEl.addEventListener("input", function () {
+      updateVpCodePreview();
+      if (document.activeElement === motherEl && motherEl.value.length === 2) {
+        dayEl.focus();
+      }
+    });
+
+    dayEl.addEventListener("input", function () {
+      updateVpCodePreview();
+      if (document.activeElement === dayEl && dayEl.value.length === 2) {
+        ownEl.focus();
+      }
+    });
+
+    ownEl.addEventListener("input", updateVpCodePreview);
+
+    dayEl.addEventListener("keydown", function (ev) {
+      if (ev.key === "Backspace" && dayEl.value.length === 0) {
+        motherEl.focus();
+      }
+    });
+
+    ownEl.addEventListener("keydown", function (ev) {
+      if (ev.key === "Backspace" && ownEl.value.length === 0) {
+        dayEl.focus();
+      }
+    });
+  }
+
+  function bindModalEvents() {
+    // Review modal
+    $("btn-modal-close").addEventListener("click", closeReviewModal);
+    $("btn-modal-save").addEventListener("click", saveReviewModal);
+    $("btn-modal-delete").addEventListener("click", deleteReviewSession);
+    $("modal-review").addEventListener("click", function (ev) {
+      if (ev.target === $("modal-review")) closeReviewModal();
+    });
+
+    // PIN modal
+    $("btn-pin-cancel").addEventListener("click", closePinModal);
+    $("btn-pin-confirm").addEventListener("click", submitPinModal);
+    $("input-pin-code").addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        submitPinModal();
+      }
+    });
+    $("modal-pin").addEventListener("click", function (ev) {
+      if (ev.target === $("modal-pin")) closePinModal();
+    });
+
+    // Confirm modal
+    $("btn-confirm-cancel").addEventListener("click", closeConfirmModal);
+    $("btn-confirm-ok").addEventListener("click", function () {
+      var cb = state.confirmCallback;
+      closeConfirmModal();
+      if (cb) cb();
+    });
+    $("modal-confirm").addEventListener("click", function (ev) {
+      if (ev.target === $("modal-confirm")) closeConfirmModal();
+    });
+
+    // Global Escape handler for open modals
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Escape") return;
+      if (!$("modal-confirm").hidden) {
+        closeConfirmModal();
+      } else if (!$("modal-pin").hidden) {
+        closePinModal();
+      } else if (!$("modal-review").hidden) {
+        closeReviewModal();
+      }
+    });
+  }
+
   function initApp() {
     AUDIO.init();
     AUDIO.onStatusChange(updateAudioStatusBanner);
@@ -1253,13 +1557,18 @@
     buildRecallGrid();
     bindPartAConditionals();
     bindPartCConditionals();
+    bindSegmentedEvents();
+    bindVpCodeEvents();
+    bindModalEvents();
 
     $("vl-select").value = getSavedVl();
     $("vl-select").addEventListener("change", function () {
       renderVlSetup(false);
     });
     $("condition-select").addEventListener("change", function () {
-      $("condition-auto-hint").textContent = "Manuell ausgewählt: " + $("condition-select").value + ".";
+      var val = $("condition-select").value;
+      syncSegmentedGroup("condition-segmented", val);
+      $("condition-auto-hint").textContent = "Manuell ausgewählt: " + val + ".";
     });
     $("btn-random-condition").addEventListener("click", pickBalancedRandomCondition);
 
@@ -1309,16 +1618,15 @@
     $("btn-start-session").addEventListener("click", startSessionFromSetup);
 
     $("btn-open-admin").addEventListener("click", function () {
-      if (!requestAdminPin()) return;
-      AUDIO.stopImmediate();
-      renderAdminDashboard();
-      showScreen("screen-admin");
+      openPinModal(function () {
+        AUDIO.stopImmediate();
+        clearAdminStatus();
+        renderAdminDashboard();
+        showScreen("screen-admin");
+      });
     });
 
     // Consent & VP-Code
-    $("vp-mother").addEventListener("input", updateVpCodePreview);
-    $("vp-day").addEventListener("input", updateVpCodePreview);
-    $("vp-own").addEventListener("input", updateVpCodePreview);
     $("btn-consent-next").addEventListener("click", handleConsentNext);
 
     // Part A
@@ -1340,9 +1648,10 @@
 
     // Debrief -> VL Setup
     $("btn-debrief-to-setup").addEventListener("click", function () {
-      if (!requestAdminPin()) return;
-      renderVlSetup(true);
-      showScreen("screen-vl-setup");
+      openPinModal(function () {
+        renderVlSetup(true);
+        showScreen("screen-vl-setup");
+      });
     });
 
     // Admin actions
@@ -1356,11 +1665,6 @@
       $("input-import-json").click();
     });
     $("input-import-json").addEventListener("change", handleImportJsonFile);
-
-    // Modal
-    $("btn-modal-close").addEventListener("click", closeReviewModal);
-    $("btn-modal-save").addEventListener("click", saveReviewModal);
-    $("btn-modal-delete").addEventListener("click", deleteReviewSession);
 
     // Tab-Wechsel während Enkodierung protokollieren
     document.addEventListener("visibilitychange", function () {
