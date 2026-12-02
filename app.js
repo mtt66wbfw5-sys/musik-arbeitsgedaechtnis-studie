@@ -145,18 +145,42 @@
   // =========================================================================
   // SCREEN 0: VL-SETUP & RANDOMISIERUNG
   // =========================================================================
-  function getVlSlotCount(vl) {
-    var sessions = loadSessions();
-    var count = 0;
-    for (var i = 0; i < sessions.length; i++) {
-      if (sessions[i].vl === vl && !sessions[i].is_reserve) {
-        count += 1;
+  function pickBalancedRandomCondition() {
+    var sessions = loadSessions().filter(function (s) {
+      return Number(s.ausschluss) !== 1;
+    });
+    var conditions = CFG.conditions || ["Stille", "Instrumental", "Vokal"];
+    var counts = {};
+    var i;
+    for (i = 0; i < conditions.length; i++) {
+      counts[conditions[i]] = 0;
+    }
+    for (i = 0; i < sessions.length; i++) {
+      var cond = sessions[i].bedingung;
+      if (Object.prototype.hasOwnProperty.call(counts, cond)) {
+        counts[cond] += 1;
       }
     }
-    return count;
+
+    var minCount = Infinity;
+    for (i = 0; i < conditions.length; i++) {
+      if (counts[conditions[i]] < minCount) {
+        minCount = counts[conditions[i]];
+      }
+    }
+
+    var candidates = conditions.filter(function (c) {
+      return counts[c] === minCount;
+    });
+    var chosen = candidates[Math.floor(Math.random() * candidates.length)];
+
+    $("condition-select").value = chosen;
+    $("condition-auto-hint").textContent =
+      "Zufällig ausbalanciert gewählt: " + chosen + " (jederzeit manuell änderbar).";
+    return chosen;
   }
 
-  function renderVlSetup() {
+  function renderVlSetup(autoSuggestCondition) {
     var vl = $("vl-select").value;
     setSavedVl(vl);
 
@@ -166,46 +190,21 @@
     // Platzhalter-Hinweis (nur VL sichtbar)
     $("setup-placeholder-banner").hidden = !CFG.isPlaceholderWords;
 
-    // Randomisierung für gewählten VL
-    var plan = CFG.randomization[vl] || [];
-    var usedSlots = getVlSlotCount(vl);
-    var pillsEl = $("vl-slot-pills");
-    pillsEl.innerHTML = "";
+    var kept = sessions.filter(function (s) {
+      return Number(s.ausschluss) !== 1;
+    });
+    var cStille = kept.filter(function (s) { return s.bedingung === "Stille"; }).length;
+    var cInstr = kept.filter(function (s) { return s.bedingung === "Instrumental"; }).length;
+    var cVokal = kept.filter(function (s) { return s.bedingung === "Vokal"; }).length;
 
-    for (var i = 0; i < plan.length; i++) {
-      var pill = document.createElement("span");
-      pill.className = "slot-pill";
-      if (i < usedSlots) {
-        pill.className += " slot-pill--done";
-      } else if (i === usedSlots) {
-        pill.className += " slot-pill--next";
-      }
-      pill.textContent = (i + 1) + ": " + plan[i];
-      pillsEl.appendChild(pill);
-    }
+    $("local-counts-text").textContent =
+      "Auf diesem Laptop (behalten): " + kept.length +
+      " Gesamt · Stille: " + cStille +
+      " · Instrumental: " + cInstr +
+      " · Vokal: " + cVokal;
 
-    var isReserve = $("is-reserve-checkbox").checked;
-    if (!isReserve && usedSlots < plan.length) {
-      var nextCond = plan[usedSlots];
-      $("condition-select").value = nextCond;
-      $("vl-progress-text").textContent =
-        "Fortschritt " + vl + ": " + usedSlots + " von " + plan.length + " regulären Slots erledigt.";
-      $("condition-auto-hint").textContent =
-        "Automatisch vorgeschlagen: Slot " + (usedSlots + 1) + " (" + nextCond + ").";
-    } else if (!isReserve && usedSlots >= plan.length) {
-      var reserveCount = sessions.filter(function (s) { return s.is_reserve; }).length;
-      var reservePlan = CFG.randomization.reserve || [];
-      var reserveCond = reservePlan[reserveCount % reservePlan.length] || "Stille";
-      $("condition-select").value = reserveCond;
-      $("vl-progress-text").textContent =
-        "Alle " + plan.length + " regulären Slots für " + vl + " sind abgeschlossen.";
-      $("condition-auto-hint").textContent =
-        "Vorschlag aus Reserve-Liste: " + reserveCond + " (bei Nachrekrutierung ggf. exakt ausgefallene Bedingung wählen).";
-    } else {
-      $("vl-progress-text").textContent =
-        "Fortschritt " + vl + ": " + usedSlots + " von " + plan.length + " regulären Slots erledigt.";
-      $("condition-auto-hint").textContent =
-        "Reserve-Modus aktiv: Bitte benötigte Bedingung direkt auswählen.";
+    if (autoSuggestCondition === true) {
+      pickBalancedRandomCondition();
     }
 
     updateAudioStatusBanner();
@@ -348,14 +347,12 @@
 
     var vl = $("vl-select").value;
     var bedingung = $("condition-select").value;
-    var isReserve = $("is-reserve-checkbox").checked;
 
     state.currentSession = {
       id: "S_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
       datum: todayIso(),
       vl: vl,
       bedingung: bedingung,
-      is_reserve: isReserve,
       einwilligung: 0,
       vp_id: "",
       woerter_korrekt: 0,
@@ -1054,7 +1051,7 @@
       tr.innerHTML =
         "<td>" + escapeHtml(s.datum) + "</td>" +
         "<td><strong>" + escapeHtml(s.vp_id) + "</strong></td>" +
-        "<td>" + escapeHtml(s.vl) + (s.is_reserve ? " (R)" : "") + "</td>" +
+        "<td>" + escapeHtml(s.vl) + "</td>" +
         "<td>" + escapeHtml(s.bedingung) + "</td>" +
         "<td>" + escapeHtml(String(s.woerter_korrekt)) + " / 15</td>" +
         "<td>" + escapeHtml(String(s.intrusionen)) + "</td>" +
@@ -1257,8 +1254,13 @@
     bindPartCConditionals();
 
     $("vl-select").value = getSavedVl();
-    $("vl-select").addEventListener("change", renderVlSetup);
-    $("is-reserve-checkbox").addEventListener("change", renderVlSetup);
+    $("vl-select").addEventListener("change", function () {
+      renderVlSetup(false);
+    });
+    $("condition-select").addEventListener("change", function () {
+      $("condition-auto-hint").textContent = "Manuell ausgewählt: " + $("condition-select").value + ".";
+    });
+    $("btn-random-condition").addEventListener("click", pickBalancedRandomCondition);
 
     $("btn-pick-instrumental").addEventListener("click", function () {
       $("input-pick-instrumental").click();
@@ -1325,13 +1327,13 @@
     // Debrief -> VL Setup
     $("btn-debrief-to-setup").addEventListener("click", function () {
       if (!requestAdminPin()) return;
-      renderVlSetup();
+      renderVlSetup(true);
       showScreen("screen-vl-setup");
     });
 
     // Admin actions
     $("btn-admin-back").addEventListener("click", function () {
-      renderVlSetup();
+      renderVlSetup(true);
       showScreen("screen-vl-setup");
     });
     $("btn-export-csv").addEventListener("click", handleExportCsv);
@@ -1353,7 +1355,7 @@
       }
     });
 
-    renderVlSetup();
+    renderVlSetup(true);
     showScreen("screen-vl-setup");
   }
 

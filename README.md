@@ -4,7 +4,7 @@ Abhängigkeitsfreie, **100 % offline-fähige Webanwendung** für das empirisch-e
 
 ## Funktionen
 - **Datenschutzfreundlich & Offline-First:** Keine Server, keine externen Skripte/Fonts, kein Tracking. Alle Daten bleiben lokal im Browser (`localStorage`) und werden als R-kompatibles CSV exportiert.
-- **Stratifizierte Blockrandomisierung:** Exakt für 4 Versuchsleiter:innen (`VL1`–`VL4`, je 9 reguläre Slots = $N = 36$, `seed = 20261201`) plus Reserve-Slots.
+- **Flexible Team-Erhebung & ausbalancierte Zufallszuweisung:** Unterstützt die Versuchsleiter:innen **Martin, Julius, Lillie und Sirka** ohne festes Kontingent pro Person. Im VL-Setup wird automatisch eine ausbalancierte Bedingung zufällig gezogen (oder bei Bedarf frei/abgesprochen ausgewählt).
 - **Millisekundengenaues Experiment-Timing:** 5,0 Sek. Fixationskreuz (inkl. Musikstart) → 15 Wörter (1,5 Sek. sichtbar + 0,5 Sek. weiße Pause = 30,0 Sek.) → 0,3 Sek. Fade-out → 8 Sek. Übergang zum Kopfhörer-Absetzen → 90 Sek. freie schriftliche Reproduktion in 15 einzelnen Textfeldern (`spellcheck="false"`).
 - **Vollständiger Fragebogen:** Einwilligung, 6-stelliger anonymer VP-Code, Demografie & Screening (Teil A1), musikalische Vorbildung / Kovariate `musik_jahre` (Teil A2), Lerngewohnheiten (Teil A3), Abruf (Teil B) und Nachbefragung (Teil C, inkl. automatischer Filterlogik für Musik-Items).
 - **VL-Verwaltung (PIN: `7204`):** Scoring-Review (automatischer VLMT-Abgleich mit Markierung von Tippfehlern/Pluralen, Perseverationen & Intrusionen), Ausschluss-Dokumentation, JSON-Backup & **CSV-Export (`rohdaten_musik_ag.csv`)**.

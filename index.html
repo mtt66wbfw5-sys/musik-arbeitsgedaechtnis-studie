@@ -38,13 +38,12 @@
           <div class="question-block">
             <label class="question-label" for="vl-select">1. Versuchsleitung auswählen</label>
             <select id="vl-select">
-              <option value="VL1">VL1 (Martin)</option>
-              <option value="VL2">VL2</option>
-              <option value="VL3">VL3</option>
-              <option value="VL4">VL4</option>
+              <option value="Martin">Martin</option>
+              <option value="Julius">Julius</option>
+              <option value="Lillie">Lillie</option>
+              <option value="Sirka">Sirka</option>
             </select>
-            <p class="muted" id="vl-progress-text" style="margin-top: 8px;"></p>
-            <div class="slot-pills" id="vl-slot-pills"></div>
+            <p class="muted" id="local-counts-text" style="margin-top: 10px;"></p>
           </div>
 
           <div class="question-block">
@@ -54,11 +53,10 @@
               <option value="Instrumental">Instrumental</option>
               <option value="Vokal">Vokal</option>
             </select>
+            <button type="button" class="btn btn--secondary btn--sm" id="btn-random-condition" style="margin-top: 8px;">
+              Zufällig (ausbalanciert) zuweisen
+            </button>
             <span class="question-hint" id="condition-auto-hint" style="margin-top: 8px;"></span>
-            <label class="radio-option" style="margin-top: 8px;">
-              <input type="checkbox" id="is-reserve-checkbox" />
-              <span>Als Nachrekrutierung / Reserve-Slot markieren</span>
-            </label>
           </div>
         </div>
 

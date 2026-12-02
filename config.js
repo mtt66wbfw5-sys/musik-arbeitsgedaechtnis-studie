@@ -50,35 +50,9 @@ window.STUDY_CONFIG = {
     allowSynthFallback: true
   },
 
-  vlOptions: ["VL1", "VL2", "VL3", "VL4"],
+  vlOptions: ["Martin", "Julius", "Lillie", "Sirka"],
 
-  // Stratifizierte Blockrandomisierung (N = 36, seed = 20261201, exakt wie in Codebook_und_Randomisierung.md)
-  randomization: {
-    VL1: [
-      "Instrumental", "Vokal", "Stille",
-      "Instrumental", "Vokal", "Stille",
-      "Instrumental", "Stille", "Vokal"
-    ],
-    VL2: [
-      "Instrumental", "Vokal", "Stille",
-      "Instrumental", "Vokal", "Stille",
-      "Instrumental", "Vokal", "Stille"
-    ],
-    VL3: [
-      "Stille", "Instrumental", "Stille",
-      "Instrumental", "Vokal", "Vokal",
-      "Stille", "Vokal", "Instrumental"
-    ],
-    VL4: [
-      "Stille", "Instrumental", "Vokal",
-      "Stille", "Vokal", "Vokal",
-      "Instrumental", "Instrumental", "Stille"
-    ],
-    reserve: [
-      "Vokal", "Instrumental", "Vokal",
-      "Stille", "Stille", "Instrumental"
-    ]
-  }
+  conditions: ["Stille", "Instrumental", "Vokal"]
 };
 
 if (typeof module !== "undefined" && module.exports) {
