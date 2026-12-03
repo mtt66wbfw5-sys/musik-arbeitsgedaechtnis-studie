@@ -45,6 +45,7 @@
     experimentTimerIds: [],
     transitionIntervalId: null,
     transitionStartTs: 0,
+    transitionEnded: false,
     recallIntervalId: null,
     recallStartTs: 0,
     recallEnded: false,
@@ -198,33 +199,7 @@
   // SCREEN 0: VL-SETUP & RANDOMISIERUNG
   // =========================================================================
   function pickBalancedRandomCondition() {
-    var sessions = loadSessions().filter(function (s) {
-      return Number(s.ausschluss) !== 1;
-    });
-    var conditions = CFG.conditions || ["Stille", "Instrumental", "Vokal"];
-    var counts = {};
-    var i;
-    for (i = 0; i < conditions.length; i++) {
-      counts[conditions[i]] = 0;
-    }
-    for (i = 0; i < sessions.length; i++) {
-      var cond = sessions[i].bedingung;
-      if (Object.prototype.hasOwnProperty.call(counts, cond)) {
-        counts[cond] += 1;
-      }
-    }
-
-    var minCount = Infinity;
-    for (i = 0; i < conditions.length; i++) {
-      if (counts[conditions[i]] < minCount) {
-        minCount = counts[conditions[i]];
-      }
-    }
-
-    var candidates = conditions.filter(function (c) {
-      return counts[c] === minCount;
-    });
-    var chosen = candidates[Math.floor(Math.random() * candidates.length)];
+    var chosen = SCORING.chooseBalancedCondition(loadSessions(), CFG.conditions);
 
     $("condition-select").value = chosen;
     syncSegmentedGroup("condition-segmented", chosen);
@@ -811,6 +786,7 @@
     }
 
     showScreen("screen-transition");
+    state.transitionEnded = false;
     state.transitionStartTs = performance.now();
     var maxSec = Math.round(CFG.timing.transitionMaxMs / 1000);
     var countdownEl = $("transition-countdown-text");
@@ -837,6 +813,8 @@
   }
 
   function proceedToRecall() {
+    if (state.transitionEnded) return;
+    state.transitionEnded = true;
     if (state.transitionIntervalId !== null) {
       clearInterval(state.transitionIntervalId);
       state.transitionIntervalId = null;

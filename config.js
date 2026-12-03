@@ -5,7 +5,10 @@
  * Musikdateien (Instrumental / Vokal) direkt angepasst werden.
  * Es ist kein Build-Schritt notwendig.
  */
-window.STUDY_CONFIG = {
+(function (root) {
+  "use strict";
+
+  var STUDY_CONFIG = {
   studyTitle: "Einfluss von Hintergrundmusik auf das verbale Arbeitsgedächtnis",
   institution: "Institut für Psychologie – Universität Innsbruck (LV 720413)",
   adminPin: "7204",
@@ -53,8 +56,10 @@ window.STUDY_CONFIG = {
   vlOptions: ["Martin", "Julius", "Lillie", "Sirka"],
 
   conditions: ["Stille", "Instrumental", "Vokal"]
-};
+  };
 
-if (typeof module !== "undefined" && module.exports) {
-  module.exports = window.STUDY_CONFIG;
-}
+  root.STUDY_CONFIG = STUDY_CONFIG;
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = STUDY_CONFIG;
+  }
+})(typeof window !== "undefined" ? window : globalThis);

@@ -272,14 +272,54 @@
     return lines.join("\n") + "\n";
   }
 
+  function chooseBalancedCondition(sessions, conditions, rng) {
+    var condList = Array.isArray(conditions) && conditions.length > 0
+      ? conditions
+      : ["Stille", "Instrumental", "Vokal"];
+    var rand = typeof rng === "function" ? rng : Math.random;
+
+    var kept = (sessions || []).filter(function (s) {
+      return s && Number(s.ausschluss) !== 1;
+    });
+
+    var counts = {};
+    var i;
+    for (i = 0; i < condList.length; i++) {
+      counts[condList[i]] = 0;
+    }
+    for (i = 0; i < kept.length; i++) {
+      var cond = kept[i].bedingung;
+      if (Object.prototype.hasOwnProperty.call(counts, cond)) {
+        counts[cond] += 1;
+      }
+    }
+
+    var minCount = Infinity;
+    for (i = 0; i < condList.length; i++) {
+      if (counts[condList[i]] < minCount) {
+        minCount = counts[condList[i]];
+      }
+    }
+
+    var candidates = condList.filter(function (c) {
+      return counts[c] === minCount;
+    });
+    var idx = Math.floor(rand() * candidates.length);
+    if (idx < 0) idx = 0;
+    if (idx >= candidates.length) idx = candidates.length - 1;
+    return candidates[idx];
+  }
+
   var api = {
     CSV_COLUMNS: CSV_COLUMNS,
     normalizeWord: normalizeWord,
     foldGerman: foldGerman,
     levenshtein: levenshtein,
+    isFuzzyCandidate: isFuzzyCandidate,
     scoreRecall: scoreRecall,
     formatCsvValue: formatCsvValue,
-    toCsv: toCsv
+    toCsv: toCsv,
+    chooseBalancedCondition: chooseBalancedCondition
   };
 
   root.StudyScoring = api;
